@@ -1,46 +1,88 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - RecipeBox</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RecipeBox.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+<body class="d-flex flex-column min-vh-100">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RecipeBox</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-journal-richtext me-1"></i>Gusturi, nu vorbe
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Acasă</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        @if(User.IsInRole("Admin") || User.IsInRole("User"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="#">
+                                    <i class="bi bi-plus-circle me-1"></i>Adaugă rețetă
+                                </a>
+                            </li>
+                        }
+                        @if(User.IsInRole("Admin"))
+                        {
+                           <li class="nav-item">
+                               <a class="nav-link text-dark" href="#">Categorii</a>
+                           </li>     
+                        }
                     </ul>
+
+                    @*aici am pus bara de cautare care cauta retetele*@
+                    <form class="d-flex me-3 my-2 my-lg-0" method="get" action="#">
+                        <input class="form-control form-control-sm me-2" type="search" name="search" placeholder="Caută o rețetă" aria-label="Caută" 
+                                value="@ViewBag.SearchString"/>
+                        <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Caută">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+
                     <partial name="_LoginPartial" />
+
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @if (TempData["message"] != null)
+            {
+                <div class="alert @TempData["messageType"] alert-dismissible fade show" role="alert">
+                    @TempData["message"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Închide"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top bg-white text-muted mt-auto py-3">
         <div class="container">
-            &copy; 2026 - RecipeBox - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row align-items-center gy-2">
+                <div class="col-md-6 text-center text-md-start">
+                    <span class="fw-bold" style="color: var(--recipe-primary);">
+                        <i class="bi bi-journal-richtext me-1"></i>Gusturi, nu vorbe
+                    </span>
+                    <span class="ms-2 small">&copy; @DateTime.Now.Year RecipeBox</span>
+                </div>
+                <div class="col-md-6 text-center text-md-end small"> 
+                    <a class="text-muted text-decoration-none" asp-area="" asp-controller="Home" asp-action="Privacy">Confidențialitate</a>
+                </div> 
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
