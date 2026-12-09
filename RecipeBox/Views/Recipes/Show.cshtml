@@ -2,7 +2,7 @@
 
 <h2>@Model.Title</h2>
 <p>
-    @Model.Category?.Name, @Model.PrepTimeMinutes min, @Model.Servings portii,
+    @Model.Category?.Name, @Model.PrepTimeMinutes min, @Model.Servings porții,
     de @Model.User?.FirstName @Model.User?.LastName
 </p>
 
@@ -26,4 +26,14 @@
 }
 
 <br /><br />
-<a class="btn btn-secondary" asp-controller="Recipes" asp-action="Index">Inapoi la retete</a>
+
+@if (ViewBag.CanEdit == true)
+{
+    <a class="btn btn-warning" asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id">Editează</a>
+
+    <form method="post" asp-controller="Recipes" asp-action="Delete" asp-route-id="@Model.Id" class="d-inline">
+        <button type="submit" class="btn btn-danger">Șterge</button>
+    </form>
+}
+
+<a class="btn btn-secondary" asp-controller="Recipes" asp-action="Index">Înapoi la rețete</a>

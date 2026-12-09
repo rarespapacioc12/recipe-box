@@ -1,0 +1,41 @@
+﻿@model RecipeBox.Models.Recipe
+
+<h2>Adaugă rețeta</h2>
+<br />
+
+<form method="post" asp-controller="Recipes" asp-action="New">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <label asp-for="Title" class="form-label">Titlul rețetei</label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+    <br /><br />
+
+    <label asp-for="Description" class="form-label">Modul de preparare</label>
+    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+    <br /><br />
+
+    <label for="ingredientsText" class="form-label">Ingrediente (unul pe linie)</label>
+    <textarea name="ingredientsText" id="ingredientsText" class="form-control" rows="6">@ViewBag.IngredientsText</textarea>
+    <br /><br />
+
+    <label asp-for="PrepTimeMinutes" class="form-label">Timp de preparare (minute)</label>
+    <input asp-for="PrepTimeMinutes" class="form-control" />
+    <span asp-validation-for="PrepTimeMinutes" class="text-danger"></span>
+    <br /><br />
+
+    <label asp-for="Servings" class="form-label">Număr de porții</label>
+    <input asp-for="Servings" class="form-control" />
+    <span asp-validation-for="Servings" class="text-danger"></span>
+    <br /><br />
+
+    <label asp-for="CategoryId" class="form-label">Selectați categoria</label>
+    <select asp-for="CategoryId" asp-items="Model.Categ" class="form-select">
+        <option value="">Selectați categoria</option>
+    </select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+    <br /><br />
+
+    <button type="submit" class="btn btn-success">Adaugă rețeta</button>
+</form>
