@@ -1,0 +1,29 @@
+﻿@model RecipeBox.Models.Recipe
+
+<h2>@Model.Title</h2>
+<p>
+    @Model.Category?.Name, @Model.PrepTimeMinutes min, @Model.Servings portii,
+    de @Model.User?.FirstName @Model.User?.LastName
+</p>
+
+<h4>
+    Ingrediente
+</h4>
+
+<ul>
+    @foreach (var ingredient in Model.Ingredients)
+    {
+        <li>@ingredient.Text</li>
+    }
+</ul>
+
+<h4>Mod de preparare</h4>
+<p>@Model.Description</p>
+
+@foreach (var rt in Model.RecipeTags)
+{
+    <span class="badge bg-success">#@rt.Tag?.Name</span>
+}
+
+<br /><br />
+<a class="btn btn-secondary" asp-controller="Recipes" asp-action="Index">Inapoi la retete</a>

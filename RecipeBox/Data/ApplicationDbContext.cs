@@ -1,9 +1,38 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using RecipeBox.Models;
 
-namespace RecipeBox.Data
+namespace RecipeBox.Data;
+
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
+
+    }
+
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Recipe> Recipes { get; set; }
+    public DbSet<Ingredient> Ingredients { get; set; }
+    public DbSet<Tag> Tags { get; set; }
+    public DbSet<RecipeTag> RecipeTags { get; set; }
+    public DbSet<Media> MediaItems { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<RecipeTag>()
+            .HasKey(rt => new { rt.RecipeId, rt.TagId });
+
+        modelBuilder.Entity<RecipeTag>()
+            .HasOne(rt => rt.Recipe)
+            .WithMany(r => r.RecipeTags)
+            .HasForeignKey(rt => rt.RecipeId);
+
+        modelBuilder.Entity<RecipeTag>()
+            .HasOne(rt => rt.Tag)
+            .WithMany(t => t.RecipeTags)
+            .HasForeignKey(rt => rt.TagId);
     }
 }

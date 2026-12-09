@@ -1,0 +1,17 @@
+﻿<h2> Retete </h2>
+<br />
+
+@foreach (var recipe in ViewBag.Recipes)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <span class="badge bg-secondary">@recipe.Category?.Name</span>
+            <h5 class="card-title">@recipe.Title</h5>
+            <p>
+                @recipe.PrepTimeMinutes min, @recipe.Servings portii,
+                de @recipe.User?.FirstName @recipe.User?.LastName
+            </p>
+            <a class="btn btn-success" asp-controller="Recipes" asp-action="Show" asp-route-id="@recipe.Id">Afisare reteta</a>
+        </div>
+    </div>
+}
