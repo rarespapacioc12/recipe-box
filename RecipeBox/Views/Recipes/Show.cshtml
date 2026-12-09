@@ -1,0 +1,39 @@
+﻿@model RecipeBox.Models.Recipe
+
+<h2>@Model.Title</h2>
+<p>
+    @Model.Category?.Name, @Model.PrepTimeMinutes min, @Model.Servings porții,
+    de @Model.User?.FirstName @Model.User?.LastName
+</p>
+
+<h4>
+    Ingrediente
+</h4>
+
+<ul>
+    @foreach (var ingredient in Model.Ingredients)
+    {
+        <li>@ingredient.Text</li>
+    }
+</ul>
+
+<h4>Mod de preparare</h4>
+<p>@Model.Description</p>
+
+@foreach (var rt in Model.RecipeTags)
+{
+    <span class="badge bg-success">#@rt.Tag?.Name</span>
+}
+
+<br /><br />
+
+@if (ViewBag.CanEdit == true)
+{
+    <a class="btn btn-warning" asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id">Editează</a>
+
+    <form method="post" asp-controller="Recipes" asp-action="Delete" asp-route-id="@Model.Id" class="d-inline">
+        <button type="submit" class="btn btn-danger">Șterge</button>
+    </form>
+}
+
+<a class="btn btn-secondary" asp-controller="Recipes" asp-action="Index">Înapoi la rețete</a>
