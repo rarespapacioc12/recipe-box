@@ -6,19 +6,15 @@
     <div class="alert alert-success">@ViewBag.Message</div>
 }
 
-<a class="btn btn-primary mb-3" asp-controller="Recipes" asp-action="New">Adaugă rețeta</a>
+<a class="btn btn-primary mb-4" asp-controller="Recipes" asp-action="New">Adaugă rețeta</a>
 
-@foreach (var recipe in ViewBag.Recipes)
-{
-    <div class="card mb-3">
-        <div class="card-body">
-            <span class="badge bg-secondary">@recipe.Category?.Name</span>
-            <h5 class="card-title">@recipe.Title</h5>
-            <p>
-                @recipe.PrepTimeMinutes min, @recipe.Servings porții,
-                de @recipe.User?.FirstName @recipe.User?.LastName
-            </p>
-            <a class="btn btn-success" asp-controller="Recipes" asp-action="Show" asp-route-id="@recipe.Id">Afișare rețeta</a>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (RecipeBox.Models.Recipe recipe in ViewBag.Recipes)
+    {
+        <div class="col">
+            <partial name="_RecipeCardPartial" model="recipe" />
         </div>
-    </div>
-}
+    }
+</div>
+
+<partial name="_PaginationPartial" />
