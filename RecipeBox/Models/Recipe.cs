@@ -11,20 +11,20 @@ public class Recipe
 
     [Required(ErrorMessage = "Titlul este obligatoriu")]
     [StringLength(100, ErrorMessage = "Titlul nu poate avea mai mult de 100 de caractere")]
-    [MinLength(3, ErrorMessage = "Titlul trebuie sa aiba cel putin 5 caractere")]
+    [MinLength(3, ErrorMessage = "Titlul trebuie să aibă cel puțin 3 caractere")]
     public string Title { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Descrierea este obligatorie")]
     [StringLength(1000, ErrorMessage = "Descrierea nu poate avea mai mult de 1000 de caractere")]
-    [MinLength(10, ErrorMessage = "Descrierea trebuie sa aiba cel putin 10 caractere")]
+    [MinLength(10, ErrorMessage = "Descrierea trebuie să aibă cel puțin 10 caractere")]
     public string Description { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Timpul de preparare este obligatoriu")]
-    [Range(1, 1440, ErrorMessage = "Timpul trebuie sa fie intre 1 si 1440 de minute")]
+    [Range(1, 1440, ErrorMessage = "Timpul trebuie să fie între 1 și 1440 de minute")]
     public int? PrepTimeMinutes { get; set; }
 
-    [Required(ErrorMessage = "Numarul de portii este obligatoriu")]
-    [Range(1, 100, ErrorMessage = "Numarul de portii trebuie sa fie intre 1 si 100")]
+    [Required(ErrorMessage = "Numărul de porții este obligatoriu")]
+    [Range(1, 100, ErrorMessage = "Numărul de porții trebuie să fie între 1 și 100")]
     public int? Servings { get; set; }
 
     public DateTime CreatedAt { get; set; }

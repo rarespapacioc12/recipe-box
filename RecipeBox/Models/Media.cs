@@ -17,7 +17,7 @@ public class Media
 
     public MediaType Type { get; set; }
 
-    [Required(ErrorMessage = "Continutul este obligatoriu")]
+    [Required(ErrorMessage = "Conținutul este obligatoriu")]
     public string PathOrUrl { get; set; } = string.Empty;
 
     public int RecipeId { get; set; }
