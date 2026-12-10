@@ -1,19 +1,40 @@
-﻿<nav aria-label="navigare pagini" class="my-4">
-    <ul class="pagination justify-content-center">
-        <li class="page-item disabled">
-            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">&laquo; Înapoi</a>
-        </li>
-        <li class="page-item active" aria-current="page">
-            <a class="page-link" href="#">1</a>
-        </li>
-        <li class="page-item">
-            <a class="page-link" href="#">2</a>
-        </li>
-        <li class="page-item">
-            <a class="page-link" href="#">3</a>
-        </li>
-        <li class="page-item">
-            <a class="page-link" href="#">Înainte &raquo;</a>
-        </li>
-    </ul>
-</nav>
+﻿@{
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int lastPage = ViewBag.LastPage ?? 1;
+}
+
+@if (lastPage > 1)
+{
+    <nav aria-label="Navigare pagini" class="my-4">
+        <ul class="pagination justify-content-center gap-1">
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a class="page-link rounded-3 text-dark"
+                   asp-action="Index"
+                   asp-route-page="@(currentPage - 1)">
+                    Înapoi
+                </a>
+            </li>
+
+            @for (int i = 1; i <= lastPage; i++)
+            {
+                bool isActive = (i == currentPage);
+                <li class="page-item @(isActive ? "active" : "")" @(isActive ? "aria-current=\"page\"" : "")>
+                    <a class="page-link rounded-3 @(isActive ? "text-white border-0 fw-semibold" : "text-dark")"
+                       style="@(isActive ? "background-color: #d96b27;" : "")"
+                       asp-action="Index"
+                       asp-route-page="@i">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <li class="page-item @(currentPage >= lastPage ? "disabled" : "")">
+                <a class="page-link rounded-3 text-dark"
+                   asp-action="Index"
+                   asp-route-page="@(currentPage + 1)">
+                    Înainte >
+                </a>
+            </li>
+        </ul>
+    </nav>
+}
