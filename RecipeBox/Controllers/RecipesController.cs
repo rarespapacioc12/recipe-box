@@ -12,13 +12,16 @@ public class RecipesController : Controller
 {
     private readonly ApplicationDbContext db;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IWebHostEnvironment _env;
     public RecipesController(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager
+        UserManager<ApplicationUser> userManager,
+        IWebHostEnvironment env
     )
     {
         db = context;
         _userManager = userManager;
+        _env = env;
     }
 
     public async Task<IActionResult> Index(int page = 1)
@@ -87,14 +90,17 @@ public class RecipesController : Controller
 
     [HttpPost]
     [Authorize(Roles = "User,Admin")]
-    public async Task<IActionResult> New(Recipe recipe, string? ingredientsText)
+    public async Task<IActionResult> New(Recipe recipe, string? ingredientsText, IFormFile? mediaFile, string? embedUrl)
     {
         recipe.UserId = _userManager.GetUserId(User);
         recipe.CreatedAt = DateTime.Now;
 
+        ValidateMedia(mediaFile, embedUrl);
+
         if (ModelState.IsValid)
         {
             recipe.Ingredients = ParseIngredients(ingredientsText);
+            recipe.MediaItems = await BuildMedia(mediaFile, embedUrl);
             db.Recipes.Add(recipe);
             await db.SaveChangesAsync();
             TempData["message"] = "Rețeta a fost adăugată";
@@ -104,6 +110,7 @@ public class RecipesController : Controller
         {
             recipe.Categ = await GetAllCategories();
             ViewBag.IngredientsText = ingredientsText;
+            ViewBag.EmbedUrl = embedUrl;
             return View(recipe);
         }
     }
@@ -140,7 +147,7 @@ public class RecipesController : Controller
     [HttpPost]
     [Authorize(Roles = "User,Admin")]
     public async Task<IActionResult> Edit(int id, Recipe requestRecipe,
-        string? ingredientsText)
+        string? ingredientsText, IFormFile? mediaFile, string? embedUrl)
     {
         Recipe? recipe = await db.Recipes
                                  .Include(r => r.Ingredients)
@@ -155,6 +162,8 @@ public class RecipesController : Controller
         if (recipe.UserId == _userManager.GetUserId(User) ||
             User.IsInRole("Admin"))
         {
+            ValidateMedia(mediaFile, embedUrl);
+
             if(ModelState.IsValid)
             {
                 recipe.Title = requestRecipe.Title;
@@ -166,6 +175,11 @@ public class RecipesController : Controller
                 db.Ingredients.RemoveRange(recipe.Ingredients);
                 recipe.Ingredients = ParseIngredients(ingredientsText);
 
+                foreach (var media in await BuildMedia(mediaFile, embedUrl))
+                {
+                    recipe.MediaItems.Add(media);
+                }
+
                 await db.SaveChangesAsync();
                 TempData["message"] = "Rețeta a fost modificată";
                 return RedirectToAction("Index");
@@ -175,6 +189,7 @@ public class RecipesController : Controller
                 requestRecipe.Id = id;
                 requestRecipe.Categ = await GetAllCategories();
                 ViewBag.IngredientsText = ingredientsText;
+                ViewBag.EmbedUrl = embedUrl;
                 return View(requestRecipe);
             }
         }
@@ -255,5 +270,81 @@ public class RecipesController : Controller
         }
 
         return ingredients;
+    }
+
+    [NonAction]
+    public void ValidateMedia(IFormFile? mediaFile, string? embedUrl)
+    {
+        if(mediaFile != null && mediaFile.Length > 0)
+        {
+            var allowedExtensions = new[]
+            {
+                ".jpg", ".jpeg", ".png", ".gif", ".mp4", ".mov"
+            };
+            var fileExtension =
+                Path.GetExtension(mediaFile.FileName).ToLowerInvariant();
+
+            if(!allowedExtensions.Contains(fileExtension))
+            {
+                ModelState.AddModelError("mediaFile",
+                    "Fisierul trebuie sa fie o imagine (jpg, jpeg," +
+                    "png, gif) sau un video (mp4, mov).");
+            }
+            else if(mediaFile.Length > 10 * 1024 * 1024)
+            {
+                ModelState.AddModelError("mediaFile", "Fisierul" +
+                    "nu poate depasi 10 MB.");
+            }
+        }
+
+        if(!string.IsNullOrWhiteSpace(embedUrl))
+        {
+            if(!Uri.TryCreate(embedUrl.Trim(), UriKind.Absolute,
+                out Uri? uri) || (uri.Scheme != Uri.UriSchemeHttp &&
+                uri.Scheme != Uri.UriSchemeHttps))
+            {
+                ModelState.AddModelError("embedUrl", "Linkul embed" +
+                    "trebuie sa inceapa cu http:// sau https://");
+            }
+        }
+    }
+
+    [NonAction]
+    public async Task<List<Media>> BuildMedia(IFormFile? mediaFile,
+        string? embedUrl)
+    {
+        var mediaItems = new List<Media>();
+
+        if(mediaFile != null && mediaFile.Length > 0)
+        {
+            var fileExtension = Path.GetExtension(mediaFile.FileName).ToLowerInvariant();
+            var fileName = Guid.NewGuid().ToString() + fileExtension;
+            var imagesFolder = Path.Combine(_env.WebRootPath, "images");
+
+            Directory.CreateDirectory(imagesFolder);
+            var storagePath = Path.Combine(imagesFolder, fileName);
+
+            using (var fileStream = new FileStream(storagePath, FileMode.Create))
+            {
+                await mediaFile.CopyToAsync(fileStream);
+            }
+
+            mediaItems.Add(new Media
+            {
+                Type = (fileExtension == ".mp4" || fileExtension == ".mov") ?
+                MediaType.Video : MediaType.Image,
+                PathOrUrl = "/images/" + fileName
+            });
+        }
+        if (!string.IsNullOrWhiteSpace(embedUrl))
+        {
+            mediaItems.Add(new Media
+            {
+                Type = MediaType.Embed,
+                PathOrUrl = embedUrl.Trim()
+            });
+        }
+
+        return mediaItems;
     }
 }
