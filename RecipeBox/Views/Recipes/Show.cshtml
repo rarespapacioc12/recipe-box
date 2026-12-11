@@ -32,7 +32,7 @@
     <a class="btn btn-warning" asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id">Editează</a>
 
     <form method="post" asp-controller="Recipes" asp-action="Delete" asp-route-id="@Model.Id" class="d-inline">
-        <button type="submit" class="btn btn-danger">Șterge</button>
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Sigur dorești să ștergi această rețetă?');">Șterge</button>
     </form>
 }
 
