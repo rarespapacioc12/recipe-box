@@ -3,7 +3,7 @@
 <h2>Editează rețeta</h2>
 <br />
 
-<form method="post" asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id">
+<form method="post" enctype="multipart/form-data" asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id">
     <div asp-validation-summary="All" class="text-danger"></div>
 
     <label asp-for="Title" class="form-label">Titlul rețetei</label>
@@ -35,6 +35,14 @@
         <option value="">Selectați categoria</option>
     </select>
     <span asp-validation-for="CategoryId" class="text-danger"></span>
+    <br /><br />
+
+    <label for="mediaFile" class="form-label">Imagine sau video (jpg, png, gif, mp4, mov, maxim 10 MB)</label>
+    <input type="file" name="mediaFile" id="mediaFile" class="form-control" />
+    <br /><br />
+
+    <label for="embedUrl" class="form-label">Sau un link embed (de exemplu YouTube)</label>
+    <input type="text" name="embedUrl" id="embedUrl" class="form-control" value="@ViewBag.EmbedUrl" />
     <br /><br />
 
     <button type="submit" class="btn btn-success">Modifică rețeta</button>
