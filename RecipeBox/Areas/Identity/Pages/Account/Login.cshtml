@@ -1,0 +1,76 @@
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Autentificare";
+}
+
+<div class="row justify-content-center align-items-center my-5">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="card border-0 shadow rounded-4 overflow-hidden">
+            <div style="height: 6px; background: linear-gradient(90deg, #e07a3f, #c85a17);"></div>
+
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                         style="width: 54px; height: 54px; background-color: #fdf1e8; color: #d96b27;">
+                        <i class="bi bi-book fs-4"></i>
+                    </div>
+                    <h2 class="h4 fw-bold mb-1">Bine ai revenit!</h2>
+                    <p class="text-muted small mb-0">Intră în cont pentru a-ți salva și publica rețetele</p>
+                </div>
+
+                <form id="account" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label small fw-semibold text-secondary">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input asp-for="Input.Email" class="form-control border-start-0 ps-0" autocomplete="username" placeholder="nume@exemplu.com" />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label small fw-semibold text-secondary">Parolă</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input asp-for="Input.Password" class="form-control border-start-0 ps-0" autocomplete="current-password" placeholder="••••••••" />
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" asp-for="Input.RememberMe" />
+                            <label class="form-check-label small text-muted" asp-for="Input.RememberMe">
+                                Ține-mă minte
+                            </label>
+                        </div>
+                    </div>
+
+                    <button id="login-submit" type="submit" class="btn w-100 py-2 fw-semibold text-white rounded-3 mb-3"
+                            style="background-color: #d96b27; border-color: #d96b27;">
+                        Intră în cont
+                    </button>
+
+                    <div class="text-center small pt-2 border-top">
+                        <span class="text-muted">Nu ai încă un cont?</span>
+                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none" style="color: #d96b27;">
+                            Creează unul acum
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

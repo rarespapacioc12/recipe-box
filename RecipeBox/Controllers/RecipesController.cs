@@ -21,16 +21,29 @@ public class RecipesController : Controller
         _userManager = userManager;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1)
     {
+        int perPage = 6;
+
         var query = db.Recipes
             .Include(r => r.Category)
             .Include(r => r.User)
             .OrderByDescending(r => r.CreatedAt);
 
-        var recipes = await query.ToListAsync();
+        int totalItems = await query.CountAsync();
+        int lastPage = (int)Math.Ceiling((double)totalItems / perPage);
+
+        if (page < 1) page = 1;
+        if (lastPage > 0 && page > lastPage) page = lastPage;
+
+        var recipes = await query
+                .Skip((page - 1) * perPage)
+                .Take(perPage)
+                .ToListAsync(); ;
 
         ViewBag.Recipes = recipes;
+        ViewBag.CurrentPage = page;
+        ViewBag.LastPage = lastPage;
 
         if (TempData.ContainsKey("message"))
         {
