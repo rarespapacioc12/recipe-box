@@ -31,7 +31,8 @@ public class RecipesController : Controller
         var query = db.Recipes
             .Include(r => r.Category)
             .Include(r => r.User)
-            .OrderByDescending(r => r.CreatedAt);
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenBy(r => r.Id);
 
         int totalItems = await query.CountAsync();
         int lastPage = (int)Math.Ceiling((double)totalItems / perPage);
@@ -42,7 +43,7 @@ public class RecipesController : Controller
         var recipes = await query
                 .Skip((page - 1) * perPage)
                 .Take(perPage)
-                .ToListAsync(); ;
+                .ToListAsync(); 
 
         ViewBag.Recipes = recipes;
         ViewBag.CurrentPage = page;
