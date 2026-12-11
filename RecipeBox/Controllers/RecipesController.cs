@@ -288,13 +288,13 @@ public class RecipesController : Controller
             if(!allowedExtensions.Contains(fileExtension))
             {
                 ModelState.AddModelError("mediaFile",
-                    "Fisierul trebuie sa fie o imagine (jpg, jpeg," +
+                    "Fișierul trebuie să fie o imagine (jpg, jpeg, " +
                     "png, gif) sau un video (mp4, mov).");
             }
             else if(mediaFile.Length > 10 * 1024 * 1024)
             {
-                ModelState.AddModelError("mediaFile", "Fisierul" +
-                    "nu poate depasi 10 MB.");
+                ModelState.AddModelError("mediaFile", "Fișierul " +
+                    "nu poate depăși 10 MB.");
             }
         }
 
@@ -304,8 +304,8 @@ public class RecipesController : Controller
                 out Uri? uri) || (uri.Scheme != Uri.UriSchemeHttp &&
                 uri.Scheme != Uri.UriSchemeHttps))
             {
-                ModelState.AddModelError("embedUrl", "Linkul embed" +
-                    "trebuie sa inceapa cu http:// sau https://");
+                ModelState.AddModelError("embedUrl", "Linkul embed " +
+                    "trebuie să înceapă cu http:// sau https://");
             }
         }
     }
