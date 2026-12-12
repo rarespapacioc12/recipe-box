@@ -43,6 +43,9 @@ public class Recipe
     public virtual ICollection<Media> MediaItems { get; set; } =
         new List<Media>();
 
+    public virtual ICollection<Vote> Votes { get; set; } = 
+        new List<Vote>();
+
     [NotMapped]
     public IEnumerable<SelectListItem> Categ { get; set; } =
         Enumerable.Empty<SelectListItem>();

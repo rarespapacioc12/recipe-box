@@ -1,6 +1,34 @@
 ﻿@model RecipeBox.Models.Recipe
 
-<h2>@Model.Title</h2>
+@{
+    string? currentUserId = ViewBag.CurrentUserId;
+    bool isLiked = currentUserId != null && (Model.Votes?.Any(v => v.UserId == currentUserId) ?? false);
+    int votesCount = Model.Votes?.Count ?? 0;
+}
+
+<div class="d-flex align-items-center gap-3 mb-2">
+    <h2 class="mb-0">@Model.Title</h2>
+
+    @if (User.IsInRole("User") || User.IsInRole("Admin"))
+    {
+        <button type="button"
+                class="btn @(isLiked ? "btn-danger" : "btn-outline-danger") d-flex align-items-center gap-1"
+                onclick="toggleVote(@Model.Id, this)">
+            <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+            <span class="vote-count">@votesCount</span>
+        </button>
+    }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login"
+           class="btn btn-outline-danger d-flex align-items-center gap-1"
+           title="Autentifică-te pentru a vota">
+            <i class="bi bi-heart"></i>
+            <span>@votesCount</span>
+        </a>
+    }
+</div>
+
 <p>
     @Model.Category?.Name, @Model.PrepTimeMinutes min, @Model.Servings porții,
     de @Model.User?.FirstName @Model.User?.LastName
