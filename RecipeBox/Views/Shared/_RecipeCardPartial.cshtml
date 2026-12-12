@@ -41,9 +41,34 @@
         </div>
     </div>
 
-    <div class="card-footer bg-transparent border-0 pt-0 pb-3">
-        <a asp-controller="Recipes" asp-action="Show" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm w-100">
+    @{
+        string? currentUserId = ViewBag.CurrentUserId;
+        bool isLiked = currentUserId != null && (Model.Votes?.Any(v => v.UserId == currentUserId) ?? false);
+        int votesCount = Model.Votes?.Count ?? 0;
+    }
+
+    <div class="card-footer bg-transparent border-0 pt-0 pb-3 d-flex gap-2">
+        <a asp-controller="Recipes" asp-action="Show" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm flex-grow-1">
             Vezi rețeta
         </a>
+
+        @if (User.IsInRole("User") || User.IsInRole("Admin"))
+        {
+            <button type="button"
+                    class="btn @(isLiked ? "btn-danger" : "btn-outline-danger") btn-sm d-flex align-items-center gap-1"
+                    onclick="toggleVote(@Model.Id, this)">
+                <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                <span class="vote-count">@votesCount</span>
+            </button>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Login"
+               class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1"
+               title="Autentifică-te pentru a vota">
+                <i class="bi bi-heart"></i>
+                <span>@votesCount</span>
+            </a>
+        }
     </div>
 </div>
