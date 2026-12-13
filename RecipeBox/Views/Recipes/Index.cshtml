@@ -25,7 +25,7 @@
         style="@(ViewBag.Sort == "recent" ? "background-color: #d96b27;" : "")">Recente</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link @(ViewBag.sort == "popular" ? "active" : "")"
+        <a class="nav-link @(ViewBag.Sort == "popular" ? "active" : "")"
         asp-controller="Recipes" asp-action="Index" asp-route-sort="popular"
         style="@(ViewBag.Sort == "popular" ? "background-color: #d96b27;" : "")">Populare</a>
     </li>
