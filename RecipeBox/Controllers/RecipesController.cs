@@ -57,6 +57,7 @@ public class RecipesController : Controller
         ViewBag.CurrentPage = page;
         ViewBag.LastPage = lastPage;
         ViewBag.Sort = sort;
+        ViewBag.CurrentUserId = _userManager.GetUserId(User);
 
         if (TempData.ContainsKey("message"))
         {
