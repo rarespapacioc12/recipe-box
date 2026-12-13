@@ -57,7 +57,7 @@ public class RecipesController : Controller
         return View();
     }
 
-    public async Task<IActionResult> Show(int id)
+    public async Task<IActionResult> Show(int id, int page = 1)
     {
         Recipe? recipe = await db.Recipes
                             .Include(r => r.Category)
@@ -79,6 +79,7 @@ public class RecipesController : Controller
             (recipe.UserId == _userManager.GetUserId(User) ||
             User.IsInRole("Admin"));
 
+        await LoadComments(id, page);
         return View(recipe);
     }
 
@@ -129,8 +130,32 @@ public class RecipesController : Controller
                 (rec.UserId == _userManager.GetUserId(User) ||
                 User.IsInRole("Admin"));
 
+            await LoadComments(id, 1);
             return View(rec);
         }
+    }
+
+    [NonAction]
+    public async Task LoadComments(int recipeId, int page)
+    {
+        int perPage = 5;
+
+        var query = db.Comments
+            .Include(c => c.User)
+            .Where(c => c.RecipeId == recipeId)
+            .OrderByDescending(c => c.Date)
+            .ThenByDescending(c => c.Id);
+
+        int total = await query.CountAsync();
+        int lastPage = (int)Math.Ceiling((double)total / perPage);
+
+        if (page > lastPage) page = lastPage;
+        if (page < 1) page = 1;
+
+        ViewBag.Comments = await query.Skip((page - 1) * perPage).Take(perPage).ToListAsync();
+        ViewBag.CommentCount = total;
+        ViewBag.CurrentPage = page;
+        ViewBag.LastPage = lastPage;
     }
 
 
