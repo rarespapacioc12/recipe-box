@@ -9,6 +9,7 @@ public class ApplicationUser : IdentityUser
     public string? LastName { get; set; }
 
     public virtual ICollection<Recipe> Recipes { get; set; } = new List<Recipe>();
+    public virtual ICollection<Comment>? Comments { get; set; } = new List<Comment>();
 
 
     [MaxLength(1000, ErrorMessage = "Descrierea nu poate depăși 1000 de caractere")]

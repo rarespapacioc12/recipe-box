@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -59,7 +59,7 @@ public class RecipesController : Controller
         return View();
     }
 
-    public async Task<IActionResult> Show(int id)
+    public async Task<IActionResult> Show(int id, int page = 1)
     {
         Recipe? recipe = await db.Recipes
                             .Include(r => r.Category)
@@ -67,6 +67,8 @@ public class RecipesController : Controller
                             .Include(r => r.Ingredients)
                             .Include(r => r.RecipeTags)
                                 .ThenInclude(rt => rt.Tag)
+                            .Include(r => r.Comments)
+                                .ThenInclude(c => c.User)
                             .Include(r => r.Votes)
                             .Where(r => r.Id == id)
                             .FirstOrDefaultAsync();
@@ -81,8 +83,87 @@ public class RecipesController : Controller
             (recipe.UserId == _userManager.GetUserId(User) ||
             User.IsInRole("Admin"));
 
+        await LoadComments(id, page);
         return View(recipe);
     }
+
+    [HttpPost]
+    [Authorize(Roles = "User,Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Show(int id, [FromForm] Comment com)
+    {
+        com.Id = 0;
+        com.RecipeId = id;
+
+        if (!await db.Recipes.AnyAsync(r => r.Id == id))
+        {
+            return NotFound();
+        }
+
+        com.Date = DateTime.Now;
+        com.UserId = _userManager.GetUserId(User);
+
+        ModelState.Remove(nameof(Comment.UserId));
+        ModelState.Remove(nameof(Comment.Recipe));
+        ModelState.Remove(nameof(Comment.User));
+
+        if (ModelState.IsValid)
+        {
+            db.Comments.Add(com);
+            await db.SaveChangesAsync();
+            return Redirect("/Recipes/Show/" + com.RecipeId);
+        }
+        else
+        {
+            Recipe? rec = await db.Recipes
+                                .Include(r => r.Category)
+                                .Include(r => r.User)
+                                .Include(r => r.Ingredients)
+                                .Include(r => r.RecipeTags)
+                                    .ThenInclude(rt => rt.Tag)
+                                .Include(r => r.Comments)
+                                    .ThenInclude(c => c.User)
+                                .Include(r => r.Votes)
+                                .Where(r => r.Id == com.RecipeId)
+                                .FirstOrDefaultAsync();
+            if (rec is null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.CurrentUserId = _userManager.GetUserId(User);
+            ViewBag.CanEdit = rec.UserId != null &&
+                (rec.UserId == _userManager.GetUserId(User) ||
+                User.IsInRole("Admin"));
+
+            await LoadComments(id, 1);
+            return View(rec);
+        }
+    }
+
+    [NonAction]
+    public async Task LoadComments(int recipeId, int page)
+    {
+        int perPage = 5;
+
+        var query = db.Comments
+            .Include(c => c.User)
+            .Where(c => c.RecipeId == recipeId)
+            .OrderByDescending(c => c.Date)
+            .ThenByDescending(c => c.Id);
+
+        int total = await query.CountAsync();
+        int lastPage = (int)Math.Ceiling((double)total / perPage);
+
+        if (page > lastPage) page = lastPage;
+        if (page < 1) page = 1;
+
+        ViewBag.Comments = await query.Skip((page - 1) * perPage).Take(perPage).ToListAsync();
+        ViewBag.CommentCount = total;
+        ViewBag.CurrentPage = page;
+        ViewBag.LastPage = lastPage;
+    }
+
 
     [HttpGet]
     [Authorize(Roles = "User,Admin")]

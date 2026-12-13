@@ -1,0 +1,24 @@
+.comments {
+    max-width: 46rem;
+    scroll-margin-top: 5rem;
+}
+
+.comment-avatar {
+    flex: 0 0 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    color: #fff;
+    background: var(--recipe-primary, #0d6efd);
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.comment-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
