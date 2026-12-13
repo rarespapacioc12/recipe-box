@@ -65,6 +65,8 @@ public class RecipesController : Controller
                             .Include(r => r.Ingredients)
                             .Include(r => r.RecipeTags)
                                 .ThenInclude(rt => rt.Tag)
+                            .Include(r => r.Comments)
+                                .ThenInclude(c => c.User)
                             .Where(r => r.Id == id)
                             .FirstOrDefaultAsync();
 
@@ -79,6 +81,58 @@ public class RecipesController : Controller
 
         return View(recipe);
     }
+
+    [HttpPost]
+    [Authorize(Roles = "User,Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Show(int id, [FromForm] Comment com)
+    {
+        com.Id = 0;
+        com.RecipeId = id;
+
+        if (!await db.Recipes.AnyAsync(r => r.Id == id))
+        {
+            return NotFound();
+        }
+
+        com.Date = DateTime.Now;
+        com.UserId = _userManager.GetUserId(User);
+
+        ModelState.Remove(nameof(Comment.UserId));
+        ModelState.Remove(nameof(Comment.Recipe));
+        ModelState.Remove(nameof(Comment.User));
+
+        if (ModelState.IsValid)
+        {
+            db.Comments.Add(com);
+            await db.SaveChangesAsync();
+            return Redirect("/Recipes/Show/" + com.RecipeId);
+        }
+        else
+        {
+            Recipe? rec = await db.Recipes
+                                .Include(r => r.Category)
+                                .Include(r => r.User)
+                                .Include(r => r.Ingredients)
+                                .Include(r => r.RecipeTags)
+                                    .ThenInclude(rt => rt.Tag)
+                                .Include(r => r.Comments)
+                                    .ThenInclude(c => c.User)
+                                .Where(r => r.Id == com.RecipeId)
+                                .FirstOrDefaultAsync();
+            if (rec is null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.CanEdit = rec.UserId != null &&
+                (rec.UserId == _userManager.GetUserId(User) ||
+                User.IsInRole("Admin"));
+
+            return View(rec);
+        }
+    }
+
 
     [HttpGet]
     [Authorize(Roles = "User,Admin")]

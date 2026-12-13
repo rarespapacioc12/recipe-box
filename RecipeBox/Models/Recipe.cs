@@ -42,6 +42,8 @@ public class Recipe
         new List<RecipeTag>();
     public virtual ICollection<Media> MediaItems { get; set; } =
         new List<Media>();
+    public virtual ICollection<Comment>? Comments { get; set; } =
+        new List<Comment>();
 
     [NotMapped]
     public IEnumerable<SelectListItem> Categ { get; set; } =

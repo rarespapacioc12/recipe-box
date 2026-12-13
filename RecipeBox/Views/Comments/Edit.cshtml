@@ -1,0 +1,22 @@
+﻿@model RecipeBox.Models.Comment
+@{
+    ViewData["Title"] = "Editează comentariul";
+}
+
+<div class="card shadow-sm border-0 rounded-3 mx-auto mt-3" style="max-width: 40rem;">
+    <div class="card-body p-4">
+        <h1 class="h4 fw-bold mb-3">Editează comentariul</h1>
+
+        <form asp-controller="Comments" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <label asp-for="Content" class="form-label visually-hidden">Comentariu</label>
+            <textarea asp-for="Content" class="form-control" rows="5" maxlength="500" required></textarea>
+            <span asp-validation-for="Content" class="text-danger small"></span>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a asp-controller="Recipes" asp-action="Show" asp-route-id="@Model.RecipeId"
+                   class="btn btn-outline-secondary btn-sm">Renunță</a>
+                <button type="submit" class="btn btn-primary btn-sm">Salvează modificările</button>
+            </div>
+        </form>
+    </div>
+</div>
