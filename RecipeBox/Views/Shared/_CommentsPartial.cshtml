@@ -1,0 +1,104 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model RecipeBox.Models.Recipe
+@inject UserManager<RecipeBox.Models.ApplicationUser> UserManager
+@{
+    var currentUserId = UserManager.GetUserId(User);
+    var isAdmin = User.IsInRole("Admin");
+    var canPost = isAdmin || User.IsInRole("User");
+
+    var comments = (Model.Comments ?? new List<RecipeBox.Models.Comment>())
+        .OrderByDescending(c => c.Date)
+        .ToList();
+
+    // Păstrează textul scris și eroarea dacă validarea a eșuat
+    ViewData.ModelState.TryGetValue("Content", out var entry);
+    var draft = entry?.AttemptedValue ?? "";
+    var error = entry?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+
+<section id="comentarii" class="comments mx-auto mt-4 pt-4 border-top">
+    <h2 class="h4 fw-bold mb-3">
+        Comentarii
+        <span class="badge bg-warning text-dark ms-1">@comments.Count</span>
+    </h2>
+
+    @if (canPost)
+    {
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-body">
+                <form asp-controller="Recipes" asp-action="Show" asp-route-id="@Model.Id" method="post">
+                    <label for="Content" class="form-label fw-semibold">Adaugă un comentariu</label>
+                    <textarea name="Content" id="Content" rows="3" maxlength="500" required
+                              class="form-control @(error != null ? "is-invalid" : "")"
+                              placeholder="Ai gătit rețeta? Spune cum a ieșit.">@draft</textarea>
+                    @if (error != null)
+                    {
+                        <div class="invalid-feedback d-block">@error</div>
+                    }
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="text-muted"><span id="contentCount">@draft.Length</span>/500</small>
+                        <button type="submit" class="btn btn-primary btn-sm px-3">Trimite comentariul</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <span>Autentifică-te pentru a lăsa un comentariu.</span>
+            <a class="btn btn-outline-primary btn-sm" asp-area="Identity" asp-page="/Account/Login"
+               asp-route-returnUrl="@Url.Action("Show", "Recipes", new { id = Model.Id })">Autentificare</a>
+        </div>
+    }
+
+    @if (!comments.Any())
+    {
+        <p class="text-muted text-center py-3">
+            <i class="bi bi-chat-square-text d-block fs-2 mb-2"></i>
+            Nu există comentarii încă.
+        </p>
+    }
+
+    @foreach (var comment in comments)
+    {
+        var isAuthor = currentUserId != null && comment.UserId == currentUserId;
+        var name = $"{comment.User?.FirstName} {comment.User?.LastName}".Trim();
+        if (name == "") { name = "Utilizator"; }
+
+        <article class="card shadow-sm border-0 rounded-3 mb-3">
+            <div class="card-body d-flex gap-3">
+                <div class="comment-avatar" aria-hidden="true">@name.Substring(0, 1).ToUpper()</div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap justify-content-between gap-1">
+                        <div>
+                            <strong>@name</strong>
+                            @if (isAuthor)
+                            {
+                                <span class="badge bg-warning text-dark ms-1">Tu</span>
+                            }
+                        </div>
+                        <small class="text-muted">@comment.Date.ToString("dd.MM.yyyy HH:mm")</small>
+                    </div>
+                    <p class="comment-text mt-2 mb-0">@comment.Content</p>
+
+                    @if (canPost && (isAuthor || isAdmin))
+                    {
+                        <div class="d-flex justify-content-end gap-2 border-top pt-2 mt-3">
+                            <a asp-controller="Comments" asp-action="Edit" asp-route-id="@comment.Id"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil me-1"></i>Editează
+                            </a>
+                            <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Sigur vrei să ștergi comentariul?');">
+                                    <i class="bi bi-trash me-1"></i>Șterge
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+</section>
