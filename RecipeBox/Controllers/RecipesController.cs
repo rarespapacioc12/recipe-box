@@ -24,16 +24,23 @@ public class RecipesController : Controller
         _env = env;
     }
 
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, string sort = "recent")
     {
         int perPage = 6;
 
-        var query = db.Recipes
+        sort = sort == "popular" ? "popular" : "recent";
+
+        var recipes = db.Recipes
             .Include(r => r.Category)
             .Include(r => r.User)
-            .Include(r => r.Votes)
-            .OrderByDescending(r => r.CreatedAt)
-            .ThenBy(r => r.Id);
+            .Include(r => r.Votes);
+
+        IOrderedQueryable<Recipe> query = sort == "popular"
+            ? recipes.OrderByDescending(r => r.Votes.Count)
+                     .ThenByDescending(r => r.CreatedAt)
+                     .ThenBy(r => r.Id)
+            : recipes.OrderByDescending(r => r.CreatedAt)
+                     .ThenBy(r => r.Id);
 
         int totalItems = await query.CountAsync();
         int lastPage = (int)Math.Ceiling((double)totalItems / perPage);
@@ -41,15 +48,15 @@ public class RecipesController : Controller
         if (page < 1) page = 1;
         if (lastPage > 0 && page > lastPage) page = lastPage;
 
-        var recipes = await query
-                .Skip((page - 1) * perPage)
-                .Take(perPage)
-                .ToListAsync(); 
+        var pageRecipes = await query
+            .Skip((page - 1) * perPage)
+            .Take(perPage)
+            .ToListAsync();
 
-        ViewBag.Recipes = recipes;
+        ViewBag.Recipes = pageRecipes;
         ViewBag.CurrentPage = page;
         ViewBag.LastPage = lastPage;
-        ViewBag.CurrentUserId = _userManager.GetUserId(User);
+        ViewBag.Sort = sort;
 
         if (TempData.ContainsKey("message"))
         {
