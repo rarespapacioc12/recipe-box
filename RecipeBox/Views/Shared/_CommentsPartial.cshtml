@@ -6,11 +6,10 @@
     var isAdmin = User.IsInRole("Admin");
     var canPost = isAdmin || User.IsInRole("User");
 
-    var comments = (Model.Comments ?? new List<RecipeBox.Models.Comment>())
-        .OrderByDescending(c => c.Date)
-        .ToList();
+    var comments = (List<RecipeBox.Models.Comment>)ViewBag.Comments;
+    int currentPage = ViewBag.CurrentPage;
+    int lastPage = ViewBag.LastPage;
 
-    // Păstrează textul scris și eroarea dacă validarea a eșuat
     ViewData.ModelState.TryGetValue("Content", out var entry);
     var draft = entry?.AttemptedValue ?? "";
     var error = entry?.Errors.FirstOrDefault()?.ErrorMessage;
@@ -19,7 +18,7 @@
 <section id="comentarii" class="comments mx-auto mt-4 pt-4 border-top">
     <h2 class="h4 fw-bold mb-3">
         Comentarii
-        <span class="badge bg-warning text-dark ms-1">@comments.Count</span>
+        <span class="badge bg-warning text-dark ms-1">@ViewBag.CommentCount</span>
     </h2>
 
     @if (canPost)
@@ -100,5 +99,27 @@
                 </div>
             </div>
         </article>
+    }
+    @if (lastPage > 1)
+    {
+        <nav aria-label="Pagini comentarii">
+            <ul class="pagination justify-content-center align-items-center gap-2">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link rounded-3" aria-label="Comentarii mai noi"
+                       href="/Recipes/Show/@Model.Id?page=@(currentPage - 1)#comentarii">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+
+                <li class="small text-muted px-2">@currentPage / @lastPage</li>
+
+                <li class="page-item @(currentPage == lastPage ? "disabled" : "")">
+                    <a class="page-link rounded-3" aria-label="Comentarii mai vechi"
+                       href="/Recipes/Show/@Model.Id?page=@(currentPage + 1)#comentarii">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
     }
 </section>
