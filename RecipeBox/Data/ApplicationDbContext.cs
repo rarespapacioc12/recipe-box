@@ -17,6 +17,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Tag> Tags { get; set; }
     public DbSet<RecipeTag> RecipeTags { get; set; }
     public DbSet<Media> MediaItems { get; set; }
+    public DbSet<Vote> Votes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,5 +35,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(rt => rt.Tag)
             .WithMany(t => t.RecipeTags)
             .HasForeignKey(rt => rt.TagId);
+
+        modelBuilder.Entity<Vote>()
+            .HasIndex(v => new { v.UserId, v.RecipeId })
+            .IsUnique();
+
+        modelBuilder.Entity<Vote>()
+            .HasOne(v => v.User)
+            .WithMany(u => u.Votes)
+            .HasForeignKey(v => v.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
