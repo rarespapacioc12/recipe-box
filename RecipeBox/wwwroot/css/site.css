@@ -56,3 +56,9 @@ body {
     border-color: #c44a20;
     color: #fff;
 }
+
+.font-recipe {
+    font-family: 'Lobster', cursive;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+}
