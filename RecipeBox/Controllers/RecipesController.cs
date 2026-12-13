@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -31,6 +31,7 @@ public class RecipesController : Controller
         var query = db.Recipes
             .Include(r => r.Category)
             .Include(r => r.User)
+            .Include(r => r.Votes)
             .OrderByDescending(r => r.CreatedAt)
             .ThenBy(r => r.Id);
 
@@ -48,6 +49,7 @@ public class RecipesController : Controller
         ViewBag.Recipes = recipes;
         ViewBag.CurrentPage = page;
         ViewBag.LastPage = lastPage;
+        ViewBag.CurrentUserId = _userManager.GetUserId(User);
 
         if (TempData.ContainsKey("message"))
         {
@@ -67,6 +69,7 @@ public class RecipesController : Controller
                                 .ThenInclude(rt => rt.Tag)
                             .Include(r => r.Comments)
                                 .ThenInclude(c => c.User)
+                            .Include(r => r.Votes)
                             .Where(r => r.Id == id)
                             .FirstOrDefaultAsync();
 
@@ -75,6 +78,7 @@ public class RecipesController : Controller
             return NotFound();
         }
 
+        ViewBag.CurrentUserId = _userManager.GetUserId(User);
         ViewBag.CanEdit = recipe.UserId != null &&
             (recipe.UserId == _userManager.GetUserId(User) ||
             User.IsInRole("Admin"));
@@ -119,6 +123,7 @@ public class RecipesController : Controller
                                     .ThenInclude(rt => rt.Tag)
                                 .Include(r => r.Comments)
                                     .ThenInclude(c => c.User)
+                                .Include(r => r.Votes)
                                 .Where(r => r.Id == com.RecipeId)
                                 .FirstOrDefaultAsync();
             if (rec is null)
@@ -126,6 +131,7 @@ public class RecipesController : Controller
                 return NotFound();
             }
 
+            ViewBag.CurrentUserId = _userManager.GetUserId(User);
             ViewBag.CanEdit = rec.UserId != null &&
                 (rec.UserId == _userManager.GetUserId(User) ||
                 User.IsInRole("Admin"));
@@ -427,4 +433,47 @@ public class RecipesController : Controller
 
         return mediaItems;
     }
+
+    [HttpPost]
+    [Authorize (Roles = "User,Admin")]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> ToggleVote(int recipeId)
+    {
+        var userId = _userManager.GetUserId(User);
+
+        Recipe? recipe = await db.Recipes
+                                 .Where(r => r.Id == recipeId)
+                                 .FirstOrDefaultAsync();
+        if(recipe is null)
+        {
+            return NotFound();
+        }
+
+        Vote? existingVote = await db.Votes
+                                     .Where(v => v.RecipeId == recipeId && v.UserId == userId)
+                                     .FirstOrDefaultAsync();
+
+        bool liked;
+        if(existingVote is not null)
+        {
+            liked = false;
+            db.Votes.Remove(existingVote);
+        }
+        else
+        {
+            Vote vote = new Vote { RecipeId = recipeId, UserId = userId!, CreatedAt = DateTime.Now };
+            liked = true;
+            db.Votes.Add(vote);
+        }
+
+        await db.SaveChangesAsync();
+
+        int votesCount = await db.Votes
+                         .Where(v => v.RecipeId == recipeId)
+                         .CountAsync();
+
+        return Json(new { liked = liked, votesCount = votesCount });
+
+    }
+
 }

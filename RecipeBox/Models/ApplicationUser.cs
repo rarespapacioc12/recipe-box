@@ -17,4 +17,6 @@ public class ApplicationUser : IdentityUser
     public string? Bio {  get; set; }
 
     public string? AvatarPath { get; set; }
+
+    public virtual ICollection<Vote> Votes { get; set; } = new List<Vote>();
 }
