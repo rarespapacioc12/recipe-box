@@ -406,6 +406,34 @@ namespace RecipeBox.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("RecipeBox.Models.Vote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.HasIndex("UserId", "RecipeId")
+                        .IsUnique();
+
+                    b.ToTable("Votes");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -533,11 +561,32 @@ namespace RecipeBox.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("RecipeBox.Models.Vote", b =>
+                {
+                    b.HasOne("RecipeBox.Models.Recipe", "Recipe")
+                        .WithMany("Votes")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RecipeBox.Models.ApplicationUser", "User")
+                        .WithMany("Votes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("RecipeBox.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Comments");
 
                     b.Navigation("Recipes");
+
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Category", b =>
@@ -554,6 +603,8 @@ namespace RecipeBox.Migrations
                     b.Navigation("MediaItems");
 
                     b.Navigation("RecipeTags");
+
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Tag", b =>
