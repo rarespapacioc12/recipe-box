@@ -29,3 +29,19 @@
         console.error('Eroare la votare:', error);
     }
 }
+
+let formToSubmit = null;
+
+document.addEventListener("submit", function (e) {
+    const message = e.target.dataset.confirm;
+    if (!message) return;
+
+    e.preventDefault();
+    formToSubmit = e.target;
+    document.getElementById("confirmText").textContent = message;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal")).show();
+});
+
+document.getElementById("confirmOk")?.addEventListener("click", function () {
+    formToSubmit?.submit();
+});

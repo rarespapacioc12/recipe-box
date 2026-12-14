@@ -1,49 +1,86 @@
 ﻿@model RecipeBox.Models.Recipe
+@{
+    ViewData["Title"] = "Adaugă rețeta";
+    var mediaError = ViewData.ModelState["mediaFile"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var embedError = ViewData.ModelState["embedUrl"]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
 
-<h2>Adaugă rețeta</h2>
-<br />
+<div class="mx-auto my-3" style="max-width: 46rem;">
+    <h1 class="h3 font-recipe fw-bold mb-3">Adaugă rețeta</h1>
 
-<form method="post" enctype="multipart/form-data" asp-controller="Recipes" asp-action="New">
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <form method="post" enctype="multipart/form-data" asp-controller="Recipes" asp-action="New">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-    <label asp-for="Title" class="form-label">Titlul rețetei</label>
-    <input asp-for="Title" class="form-control" />
-    <span asp-validation-for="Title" class="text-danger"></span>
-    <br /><br />
+        <div class="card shadow-sm border-0 rounded-3 mb-3">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3"><i class="bi bi-journal-text text-warning me-2"></i>Despre rețetă</h2>
 
-    <label asp-for="Description" class="form-label">Modul de preparare</label>
-    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
-    <span asp-validation-for="Description" class="text-danger"></span>
-    <br /><br />
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Titlul rețetei</label>
+                    <input asp-for="Title" class="form-control" placeholder="ex. Sarmale în foi de varză" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
 
-    <label for="ingredientsText" class="form-label">Ingrediente (unul pe linie)</label>
-    <textarea name="ingredientsText" id="ingredientsText" class="form-control" rows="6">@ViewBag.IngredientsText</textarea>
-    <br /><br />
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="CategoryId" class="form-label">Categoria</label>
+                        <select asp-for="CategoryId" asp-items="Model.Categ" class="form-select">
+                            <option value="">Alege categoria</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PrepTimeMinutes" class="form-label">Timp (minute)</label>
+                        <input asp-for="PrepTimeMinutes" class="form-control" min="1" max="1440" />
+                        <span asp-validation-for="PrepTimeMinutes" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Servings" class="form-label">Porții</label>
+                        <input asp-for="Servings" class="form-control" min="1" max="100" />
+                        <span asp-validation-for="Servings" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-    <label asp-for="PrepTimeMinutes" class="form-label">Timp de preparare (minute)</label>
-    <input asp-for="PrepTimeMinutes" class="form-control" />
-    <span asp-validation-for="PrepTimeMinutes" class="text-danger"></span>
-    <br /><br />
+        <div class="card shadow-sm border-0 rounded-3 mb-3">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3"><i class="bi bi-fire text-warning me-2"></i>Cum se gătește</h2>
 
-    <label asp-for="Servings" class="form-label">Număr de porții</label>
-    <input asp-for="Servings" class="form-control" />
-    <span asp-validation-for="Servings" class="text-danger"></span>
-    <br /><br />
+                <div class="mb-3">
+                    <label for="ingredientsText" class="form-label">Ingrediente (unul pe linie)</label>
+                    <textarea name="ingredientsText" id="ingredientsText" class="form-control" rows="6"
+                              placeholder="500 g carne tocată&#10;1 ceapă&#10;100 g orez">@ViewBag.IngredientsText</textarea>
+                </div>
 
-    <label asp-for="CategoryId" class="form-label">Selectați categoria</label>
-    <select asp-for="CategoryId" asp-items="Model.Categ" class="form-select">
-        <option value="">Selectați categoria</option>
-    </select>
-    <span asp-validation-for="CategoryId" class="text-danger"></span>
-    <br /><br />
+                <label asp-for="Description" class="form-label">Modul de preparare</label>
+                <textarea asp-for="Description" class="form-control" rows="7" maxlength="1000"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+        </div>
 
-    <label for="mediaFile" class="form-label">Imagine sau video (jpg, png, gif, mp4, mov, maxim 10 MB)</label>
-    <input type="file" name="mediaFile" id="mediaFile" class="form-control" />
-    <br /><br />
+        <div class="card shadow-sm border-0 rounded-3 mb-3">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3"><i class="bi bi-camera text-warning me-2"></i>Imagine sau video</h2>
 
-    <label for="embedUrl" class="form-label">Sau un link embed (de exemplu YouTube)</label>
-    <input type="text" name="embedUrl" id="embedUrl" class="form-control" value="@ViewBag.EmbedUrl" />
-    <br /><br />
+                <div class="mb-3">
+                    <label for="mediaFile" class="form-label">Încarcă un fișier</label>
+                    <input type="file" name="mediaFile" id="mediaFile" accept=".jpg,.jpeg,.png,.gif,.mp4,.mov"
+                           class="form-control @(mediaError != null ? "is-invalid" : "")" />
+                    <div class="form-text">jpg, png, gif, mp4 sau mov, maximum 10 MB</div>
+                    <div class="text-danger small">@mediaError</div>
+                </div>
 
-    <button type="submit" class="btn btn-success">Adaugă rețeta</button>
-</form>
+                <label for="embedUrl" class="form-label">Sau un link embed (de exemplu YouTube)</label>
+                <input type="url" name="embedUrl" id="embedUrl" value="@ViewBag.EmbedUrl" placeholder="https://"
+                       class="form-control @(embedError != null ? "is-invalid" : "")" />
+                <div class="text-danger small">@embedError</div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-controller="Recipes" asp-action="Index" class="btn btn-outline-secondary">Renunță</a>
+            <button type="submit" class="btn btn-primary">Adaugă rețeta</button>
+        </div>
+    </form>
+</div>
