@@ -234,6 +234,7 @@ public class RecipesController : Controller
         {
             TempData["message"] = "Nu aveți dreptul să faceți " +
                 "modificări asupra unei rețete care nu vă aparține";
+            TempData["messageType"] = "alert-danger";
             return RedirectToAction("Index");
         }
     }
@@ -291,6 +292,7 @@ public class RecipesController : Controller
         {
             TempData["message"] = "Nu aveți dreptul să faceți " +
                 "modificări asupra unei rețete care nu vă aparține";
+            TempData["messageType"] = "alert-danger";
             return RedirectToAction("Index");
         }
     }
@@ -320,6 +322,7 @@ public class RecipesController : Controller
         {
             TempData["message"] = "Nu aveți dreptul să ștergeți " +
                 "o rețetă care nu vă aparține";
+            TempData["messageType"] = "alert-danger";
             return RedirectToAction("Index");
         }
     }
