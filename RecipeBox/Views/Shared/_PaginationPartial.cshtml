@@ -1,6 +1,7 @@
 ﻿@{
     int currentPage = ViewBag.CurrentPage ?? 1;
     int lastPage = ViewBag.LastPage ?? 1;
+    string sort = ViewBag.Sort ?? "recent";
 }
 
 @if (lastPage > 1)
@@ -10,7 +11,8 @@
             <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
                 <a class="page-link rounded-3 text-dark"
                    asp-action="Index"
-                   asp-route-page="@(currentPage - 1)">
+                   asp-route-page="@(currentPage - 1)"
+                   asp-route-sort="@sort">
                     Înapoi
                 </a>
             </li>
@@ -22,7 +24,8 @@
                     <a class="page-link rounded-3 @(isActive ? "text-white border-0 fw-semibold" : "text-dark")"
                        style="@(isActive ? "background-color: #d96b27;" : "")"
                        asp-action="Index"
-                       asp-route-page="@i">
+                       asp-route-page="@i"
+                       asp-route-sort="@sort">
                         @i
                     </a>
                 </li>
@@ -31,7 +34,8 @@
             <li class="page-item @(currentPage >= lastPage ? "disabled" : "")">
                 <a class="page-link rounded-3 text-dark"
                    asp-action="Index"
-                   asp-route-page="@(currentPage + 1)">
+                   asp-route-page="@(currentPage + 1)"
+                   asp-route-sort="@sort">
                     Înainte >
                 </a>
             </li>
