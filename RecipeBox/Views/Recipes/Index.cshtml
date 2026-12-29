@@ -1,35 +1,93 @@
-﻿<div class="d-flex align-items-center gap-3 mb-4">
-    <h2 class="mb-0 font-recipe">Rețete</h2>
+﻿@{
+    ViewData["Title"] = "Rețete";
+
+    var recipes = ViewBag.Recipes as List<RecipeBox.Models.Recipe> ?? new List<RecipeBox.Models.Recipe>();
+    var categories = ViewBag.Categories as List<RecipeBox.Models.Category> ?? new List<RecipeBox.Models.Category>();
+    string currentSort = ViewBag.Sort as string ?? "recent";
+    int? selectedCategoryId = ViewBag.SelectedCategoryId;
+    string? search = ViewBag.SearchString as string;
+    if (string.IsNullOrWhiteSpace(search))
+    {
+        search = null;
+    }
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 mb-3">
+    <h1 class="rb-page-title mb-0">
+        REȚETE<span class="rb-accent-dot">.</span>
+    </h1>
 
     @if (User.IsInRole("User") || User.IsInRole("Admin"))
     {
-        <a class="btn btn-warning text-dark fw-semibold rounded-pill px-3 shadow-sm"
+        <a class="btn btn-recipe px-3 py-2 fw-semibold"
            asp-controller="Recipes" asp-action="New">
             <i class="bi bi-plus-lg me-1"></i> Adaugă rețetă
         </a>
     }
 </div>
 
-<ul class="nav nav-pills mb-4">
-    <li class="nav-item">
-        <a class="nav-link @(ViewBag.Sort == "recent" ? "active" : "")"
-        asp-controller="Recipes" asp-action="Index" asp-route-sort="recent"
-        style="@(ViewBag.Sort == "recent" ? "background-color: #d96b27;" : "")">Recente</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link @(ViewBag.Sort == "popular" ? "active" : "")"
-        asp-controller="Recipes" asp-action="Index" asp-route-sort="popular"
-        style="@(ViewBag.Sort == "popular" ? "background-color: #d96b27;" : "")">Populare</a>
-    </li>
-</ul>
+<div class="rb-toolbar d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div class="d-flex flex-wrap gap-2 pb-2">
+        <a asp-controller="Recipes" asp-action="Index"
+           asp-route-sort="@currentSort"
+           asp-route-search="@search"
+           class="rb-chip @(selectedCategoryId == null ? "active" : "")">
+            Toate
+        </a>
 
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    @foreach (RecipeBox.Models.Recipe recipe in ViewBag.Recipes)
-    {
-        <div class="col">
-            <partial name="_RecipeCardPartial" model="recipe" />
-        </div>
-    }
+        @foreach (var cat in categories)
+        {
+            <a asp-controller="Recipes" asp-action="Index"
+               asp-route-categoryId="@cat.Id"
+               asp-route-sort="@currentSort"
+               asp-route-search="@search"
+               class="rb-chip @(selectedCategoryId == cat.Id ? "active" : "")">
+                @cat.Name
+            </a>
+        }
+    </div>
+
+    <ul class="nav rb-sort-tabs">
+        <li class="nav-item">
+            <a class="nav-link @(currentSort == "recent" ? "active" : "")"
+               asp-controller="Recipes" asp-action="Index"
+               asp-route-sort="recent"
+               asp-route-categoryId="@selectedCategoryId"
+               asp-route-search="@search">
+                Recente
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentSort == "popular" ? "active" : "")"
+               asp-controller="Recipes" asp-action="Index"
+               asp-route-sort="popular"
+               asp-route-categoryId="@selectedCategoryId"
+               asp-route-search="@search">
+                Populare
+            </a>
+        </li>
+    </ul>
 </div>
+
+@if (recipes.Count == 0)
+{
+    <div class="rb-empty-state text-center py-5 px-3">
+        <p class="mb-3 text-muted">Nu există rețete care să corespundă filtrului selectat.</p>
+        <a asp-controller="Recipes" asp-action="Index" class="btn btn-recipe-outline btn-sm px-3">
+            Vezi toate rețetele
+        </a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var recipe in recipes)
+        {
+            <div class="col">
+                <partial name="_RecipeCardPartial" model="recipe" />
+            </div>
+        }
+    </div>
+}
 
 <partial name="_PaginationPartial" />
