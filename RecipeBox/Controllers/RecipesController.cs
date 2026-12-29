@@ -92,6 +92,7 @@ public class RecipesController : Controller
             User.IsInRole("Admin"));
 
         await LoadComments(id, page);
+        await LoadUserCollection();
         return View(recipe);
     }
 
@@ -145,6 +146,7 @@ public class RecipesController : Controller
                 User.IsInRole("Admin"));
 
             await LoadComments(id, 1);
+            await LoadUserCollection();
             return View(rec);
         }
     }
@@ -485,6 +487,24 @@ public class RecipesController : Controller
 
         return Json(new { liked = liked, votesCount = votesCount });
 
+    }
+
+    [NonAction]
+    public async Task LoadUserCollection()
+    {
+        string? currentUserId = _userManager.GetUserId(User);
+        if(currentUserId != null && (User.IsInRole("User") || User.IsInRole("Admin")))
+        {
+            ViewBag.UserCollections = await db.Collections
+                .Where(c => c.UserId == currentUserId)
+                .Include(c => c.CollectionRecipes)
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+        }
+        else
+        {
+            ViewBag.UserCollections = new List<Collection>();
+        }
     }
 
 }

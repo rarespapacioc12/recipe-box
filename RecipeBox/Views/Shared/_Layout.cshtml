@@ -34,6 +34,20 @@
                                 Rețete
                             </a>
                         </li>
+                        <li class="nav-item">
+                            @if (User.IsInRole("Admin") || User.IsInRole("User"))
+                            {
+                                <a class="nav-link text-dark text-nowrap" asp-area="" asp-controller="Collections" asp-action="Index">
+                                    Colecții
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="nav-link text-dark text-nowrap" asp-area="" asp-controller="Collections" asp-action="Public">
+                                    Colecții
+                                </a>
+                            }
+                        </li>
                         @if(User.IsInRole("Admin") || User.IsInRole("User"))
                         {
                             <li class="nav-item">

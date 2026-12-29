@@ -48,6 +48,15 @@ public class CollectionsController : Controller
             .Include(c => c.CollectionRecipes)
                 .ThenInclude(cr => cr.Recipe!)
                     .ThenInclude(r => r.Category)
+            .Include(c => c.CollectionRecipes)
+                .ThenInclude(cr => cr.Recipe!)
+                    .ThenInclude(r => r.MediaItems)
+            .Include(c => c.CollectionRecipes)
+                .ThenInclude(cr => cr.Recipe!)
+                    .ThenInclude(r => r.User)
+            .Include(c => c.CollectionRecipes)
+                .ThenInclude(cr => cr.Recipe!)
+                    .ThenInclude(r => r.Votes)
             .FirstOrDefaultAsync(c => c.Id == id);
 
         if(collection is null)
@@ -223,24 +232,13 @@ public class CollectionsController : Controller
 
         if (collection.UserId != _userManager.GetUserId(User) && !User.IsInRole("Admin"))
         {
-            TempData["message"] = "Nu aveți dreptul să editați vizibilitatea acestei colecții";
-            TempData["messageType"] = "alert-danger";
-            return RedirectToAction("Index");
+            return NotFound();
         }
 
         collection.IsPublic = !collection.IsPublic;
         await db.SaveChangesAsync();
 
-        if(collection.IsPublic)
-        {
-            TempData["message"] = "Colecția este publică";
-        }
-        else
-        {
-            TempData["message"] = "Colecția este privată";
-        }
-
-        return RedirectToAction("Show", new { id = collection.Id });
+        return Json(new { isPublic = collection.IsPublic }); 
     }
 
     public async Task<IActionResult> Public()
@@ -300,7 +298,7 @@ public class CollectionsController : Controller
             await db.SaveChangesAsync();
             TempData["message"] = "Rețeta a fost adăugată în colecție";
         }
-        return RedirectToAction("Show", new { id = collectionId });
+        return RedirectToAction("Show", "Recipes", new { id = recipeId });
     }
 
     [HttpPost]
