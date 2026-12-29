@@ -4,41 +4,46 @@
     bool isMember = User.IsInRole("User") || User.IsInRole("Admin");
 }
 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <h2 class="mb-0 font-recipe">COLECȚII PUBLICE<span class="rb-accent-dot">.</span></h2>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 mb-3">
+    <h1 class="rb-page-title mb-0">
+        COLECȚII PUBLICE<span class="rb-accent-dot">.</span>
+    </h1>
 
     @if (isMember)
     {
-        <a class="btn btn-warning text-dark fw-semibold rounded-pill px-3 shadow-sm"
+        <a class="btn btn-recipe px-3 py-2 fw-semibold"
            asp-controller="Collections" asp-action="New">
             <i class="bi bi-plus-lg me-1"></i> Colecție nouă
         </a>
     }
 </div>
 
-<ul class="nav nav-pills mb-4">
-    @if (isMember)
-    {
+<div class="rb-toolbar d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <ul class="nav rb-sort-tabs">
+        @if (isMember)
+        {
+            <li class="nav-item">
+                <a class="nav-link"
+                   asp-controller="Collections" asp-action="Index">
+                    Colecțiile mele
+                </a>
+            </li>
+        }
         <li class="nav-item">
-            <a class="nav-link text-dark"
-               asp-controller="Collections" asp-action="Index">Colecțiile mele</a>
+            <a class="nav-link active"
+               asp-controller="Collections" asp-action="Public">
+                Colecții publice
+            </a>
         </li>
-    }
-    <li class="nav-item">
-        <a class="nav-link active"
-           asp-controller="Collections" asp-action="Public"
-           style="background-color: #d96b27;">Colecții publice</a>
-    </li>
-</ul>
+    </ul>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="card shadow-sm border-0 rounded-3 text-center py-5">
-        <div class="card-body">
-            <i class="bi bi-collection fs-1 text-muted d-block mb-2"></i>
-            <h3 class="h5 fw-bold">Nu există colecții publice încă</h3>
-            <p class="text-muted mb-0">Când un utilizator își face o colecție publică, va apărea aici.</p>
-        </div>
+    <div class="rb-empty-state text-center py-5 px-3">
+        <i class="bi bi-collection fs-1 text-muted d-block mb-3"></i>
+        <h3 class="h5 fw-bold mb-2">Nu există colecții publice încă</h3>
+        <p class="text-muted mb-0">Când un utilizator își face o colecție publică, va apărea aici.</p>
     </div>
 }
 else
@@ -49,10 +54,15 @@ else
             int count = collection.CollectionRecipes.Count;
 
             <div class="col">
-                <div class="card h-100 shadow-sm border-0 rounded-3">
-                    <div class="card-body d-flex flex-column">
+                <div class="card h-100 border-0 rounded-3 shadow-sm rb-collection-card">
+                    <div class="card-body d-flex flex-column p-4">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <h3 class="h5 fw-bold mb-0">@collection.Name</h3>
+                            <h3 class="h5 fw-bold mb-0">
+                                <a class="text-decoration-none text-dark rb-collection-title"
+                                   asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id">
+                                    @collection.Name
+                                </a>
+                            </h3>
                             <span class="badge bg-success-subtle text-success border border-success-subtle text-nowrap">
                                 <i class="bi bi-globe2 me-1"></i>Publică
                             </span>
@@ -63,7 +73,7 @@ else
                             <p class="text-muted small mb-3">@collection.Description</p>
                         }
 
-                        <div class="mt-auto">
+                        <div class="mt-auto pt-2">
                             <div class="text-muted small mb-1">
                                 <i class="bi bi-person me-1"></i>@(collection.User?.UserName ?? "Utilizator")
                             </div>
@@ -74,9 +84,9 @@ else
                                 <span>@collection.CreatedAt.ToString("dd.MM.yyyy")</span>
                             </div>
 
-                            <a class="btn btn-sm btn-outline-primary w-100"
+                            <a class="btn btn-recipe-outline btn-sm w-100 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
                                asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id">
-                                Vezi
+                                Vezi colecția <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>
                     </div>
