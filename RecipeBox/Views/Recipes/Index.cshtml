@@ -72,14 +72,45 @@
 @if (recipes.Count == 0)
 {
     <div class="rb-empty-state text-center py-5 px-3">
-        <p class="mb-3 text-muted">Nu există rețete care să corespundă filtrului selectat.</p>
-        <a asp-controller="Recipes" asp-action="Index" class="btn btn-recipe-outline btn-sm px-3">
-            Vezi toate rețetele
-        </a>
+        <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+        @if (search != null)
+        {
+            <h3 class="h5 mb-2">Nu s-au găsit rezultate pentru „@search”</h3>
+            <a asp-controller="Recipes" asp-action="Index" class="btn btn-recipe-outline btn-sm px-3 mt-2">
+                <i class="bi bi-arrow-left me-1"></i>Vezi toate rețetele
+            </a>
+        }
+        else if (selectedCategoryId != null)
+        {
+            <p class="mb-3 text-muted">Nu există rețete care să corespundă filtrului selectat.</p>
+            <a asp-controller="Recipes" asp-action="Index" class="btn btn-recipe-outline btn-sm px-3">
+                Vezi toate rețetele
+            </a>
+        }
+        else
+        {
+            <h3 class="h5 mb-2">Nu există încă rețete</h3>
+            <p class="text-muted mb-0">Rețetele adăugate vor apărea aici.</p>
+        }
     </div>
 }
 else
 {
+    if (search != null)
+    {
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <p class="text-muted small mb-0">
+                Rezultate pentru: <strong class="text-dark">„@search”</strong>
+            </p>
+            <a class="btn btn-recipe-outline btn-sm"
+               asp-controller="Recipes" asp-action="Index"
+               asp-route-categoryId="@selectedCategoryId"
+               asp-route-sort="@currentSort">
+                <i class="bi bi-x-lg me-1"></i>Șterge căutarea
+            </a>
+        </div>
+    }
+
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         @foreach (var recipe in recipes)
         {
@@ -88,6 +119,6 @@ else
             </div>
         }
     </div>
-}
 
-<partial name="_PaginationPartial" />
+    <partial name="_PaginationPartial" />
+}

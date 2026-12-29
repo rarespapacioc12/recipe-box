@@ -2,6 +2,11 @@
     int currentPage = ViewBag.CurrentPage ?? 1;
     int lastPage = ViewBag.LastPage ?? 1;
     string sort = ViewBag.Sort ?? "recent";
+    string? search = ViewBag.SearchString as string;
+    if (string.IsNullOrWhiteSpace(search))
+    {
+        search = null;
+    }
 }
 
 @if (lastPage > 1)
@@ -12,7 +17,8 @@
                 <a class="page-link rounded-3 text-dark"
                    asp-action="Index"
                    asp-route-page="@(currentPage - 1)"
-                   asp-route-sort="@sort">
+                   asp-route-sort="@sort"
+                   asp-route-search="@search">
                     Înapoi
                 </a>
             </li>
@@ -25,7 +31,8 @@
                        style="@(isActive ? "background-color: #d96b27;" : "")"
                        asp-action="Index"
                        asp-route-page="@i"
-                       asp-route-sort="@sort">
+                       asp-route-sort="@sort"
+                       asp-route-search="@search">
                         @i
                     </a>
                 </li>
@@ -35,7 +42,8 @@
                 <a class="page-link rounded-3 text-dark"
                    asp-action="Index"
                    asp-route-page="@(currentPage + 1)"
-                   asp-route-sort="@sort">
+                   asp-route-sort="@sort"
+                   asp-route-search="@search">
                     Înainte >
                 </a>
             </li>
