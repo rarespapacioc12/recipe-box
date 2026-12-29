@@ -88,9 +88,9 @@
                                class="btn btn-sm btn-outline-secondary">
                                 <i class="bi bi-pencil me-1"></i>Editează
                             </a>
-                            <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post">
-                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                        onclick="return confirm('Sigur vrei să ștergi comentariul?');">
+                            <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post"
+                                  data-confirm="Comentariul va fi șters definitiv.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash me-1"></i>Șterge
                                 </button>
                             </form>
