@@ -254,6 +254,57 @@ namespace RecipeBox.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("RecipeBox.Models.Collection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Collections");
+                });
+
+            modelBuilder.Entity("RecipeBox.Models.CollectionRecipe", b =>
+                {
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CollectionId", "RecipeId");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("CollectionRecipes");
+                });
+
             modelBuilder.Entity("RecipeBox.Models.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -485,6 +536,35 @@ namespace RecipeBox.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RecipeBox.Models.Collection", b =>
+                {
+                    b.HasOne("RecipeBox.Models.ApplicationUser", "User")
+                        .WithMany("Collections")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("RecipeBox.Models.CollectionRecipe", b =>
+                {
+                    b.HasOne("RecipeBox.Models.Collection", "Collection")
+                        .WithMany("CollectionRecipes")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RecipeBox.Models.Recipe", "Recipe")
+                        .WithMany("CollectionRecipes")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("Recipe");
+                });
+
             modelBuilder.Entity("RecipeBox.Models.Comment", b =>
                 {
                     b.HasOne("RecipeBox.Models.Recipe", "Recipe")
@@ -582,6 +662,8 @@ namespace RecipeBox.Migrations
 
             modelBuilder.Entity("RecipeBox.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("Collections");
+
                     b.Navigation("Comments");
 
                     b.Navigation("Recipes");
@@ -594,8 +676,15 @@ namespace RecipeBox.Migrations
                     b.Navigation("Recipes");
                 });
 
+            modelBuilder.Entity("RecipeBox.Models.Collection", b =>
+                {
+                    b.Navigation("CollectionRecipes");
+                });
+
             modelBuilder.Entity("RecipeBox.Models.Recipe", b =>
                 {
+                    b.Navigation("CollectionRecipes");
+
                     b.Navigation("Comments");
 
                     b.Navigation("Ingredients");

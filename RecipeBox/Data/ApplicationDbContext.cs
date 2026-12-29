@@ -19,6 +19,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Media> MediaItems { get; set; }
     public DbSet<Comment> Comments { get; set; }
     public DbSet<Vote> Votes { get; set; }
+    public DbSet<Collection> Collections { get; set; }
+    public DbSet<CollectionRecipe> CollectionRecipes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -52,5 +54,28 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .WithMany(u => u.Votes)
             .HasForeignKey(v => v.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+
+        modelBuilder.Entity<Collection>()
+            .HasOne(c => c.User)
+            .WithMany(u => u.Collections)
+            .HasForeignKey(c => c.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<CollectionRecipe>()
+            .HasKey(cr => new { cr.CollectionId, cr.RecipeId });
+
+        modelBuilder.Entity<CollectionRecipe>()
+            .HasOne(cr => cr.Collection)
+            .WithMany(c => c.CollectionRecipes)
+            .HasForeignKey(cr => cr.CollectionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CollectionRecipe>()
+            .HasOne(cr => cr.Recipe)
+            .WithMany(r => r.CollectionRecipes)
+            .HasForeignKey(cr => cr.RecipeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
     }
 }

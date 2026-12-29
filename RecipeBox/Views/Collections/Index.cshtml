@@ -1,0 +1,97 @@
+﻿@model IEnumerable<RecipeBox.Models.Collection>
+@{
+    ViewData["Title"] = "Colecțiile mele";
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <h2 class="mb-0 font-recipe">Colecțiile mele</h2>
+
+    <a class="btn btn-warning text-dark fw-semibold rounded-pill px-3 shadow-sm"
+       asp-controller="Collections" asp-action="New">
+        <i class="bi bi-plus-lg me-1"></i> Colecție nouă
+    </a>
+</div>
+
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item">
+        <a class="nav-link active"
+           asp-controller="Collections" asp-action="Index"
+           style="background-color: #d96b27;">Colecțiile mele</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-dark"
+           asp-controller="Collections" asp-action="Public">Colecții publice</a>
+    </li>
+</ul>
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm border-0 rounded-3 text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-collection fs-1 text-muted d-block mb-2"></i>
+            <h3 class="h5 fw-bold">Nu ai creat nicio colecție încă</h3>
+            <p class="text-muted mb-3">Grupează rețetele preferate în colecții publice sau private.</p>
+            <a class="btn btn-warning text-dark fw-semibold rounded-pill px-4 shadow-sm"
+               asp-controller="Collections" asp-action="New">
+                <i class="bi bi-plus-lg me-1"></i> Creează prima colecție
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var collection in Model)
+        {
+            int count = collection.CollectionRecipes.Count;
+
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 rounded-3">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h3 class="h5 fw-bold mb-0">@collection.Name</h3>
+
+                            @if (collection.IsPublic)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle text-nowrap">
+                                    <i class="bi bi-globe2 me-1"></i>Publică
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-nowrap">
+                                    <i class="bi bi-lock me-1"></i>Privată
+                                </span>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(collection.Description))
+                        {
+                            <p class="text-muted small mb-3">@collection.Description</p>
+                        }
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between text-muted small mb-3">
+                                <span>
+                                    <i class="bi bi-journal-bookmark me-1"></i>@count @(count == 1 ? "rețetă" : "rețete")
+                                </span>
+                                <span>@collection.CreatedAt.ToString("dd.MM.yyyy")</span>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary flex-grow-1"
+                                   asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id">
+                                    Vezi
+                                </a>
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-controller="Collections" asp-action="Edit" asp-route-id="@collection.Id">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

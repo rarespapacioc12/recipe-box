@@ -48,6 +48,9 @@ public class Recipe
     public virtual ICollection<Vote> Votes { get; set; } = 
         new List<Vote>();
 
+    public virtual ICollection<CollectionRecipe> CollectionRecipes { get; set; } =
+        new List<CollectionRecipe>();
+
     [NotMapped]
     public IEnumerable<SelectListItem> Categ { get; set; } =
         Enumerable.Empty<SelectListItem>();
