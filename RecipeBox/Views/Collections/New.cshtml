@@ -4,37 +4,49 @@
 }
 
 <div class="mx-auto my-3" style="max-width: 46rem;">
-    <h1 class="h3 font-recipe fw-bold mb-3">Colecție nouă</h1>
+    <div class="mb-2 pt-1">
+        <a asp-controller="Collections" asp-action="Index" class="text-decoration-none text-muted small rb-back-link">
+            <i class="bi bi-arrow-left me-1"></i>Înapoi la colecțiile mele
+        </a>
+    </div>
 
-    <form method="post" asp-controller="Collections" asp-action="New">
+    <h1 class="rb-page-title mb-3">
+        COLECȚIE NOUĂ<span class="rb-accent-dot">.</span>
+    </h1>
+
+    <form method="post" asp-controller="Collections" asp-action="New" class="rb-form">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
-        <div class="card shadow-sm border-0 rounded-3 mb-3">
+        <div class="card border-0 rounded-3 shadow-sm rb-collection-header mb-3">
             <div class="card-body p-4">
                 <div class="mb-3">
-                    <label asp-for="Name" class="form-label">Numele colecției</label>
+                    <label asp-for="Name" class="form-label fw-semibold">Numele colecției</label>
                     <input asp-for="Name" class="form-control" placeholder="ex. Deserturi rapide" />
                     <span asp-validation-for="Name" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Description" class="form-label">Descriere (opțional)</label>
+                    <label asp-for="Description" class="form-label fw-semibold">Descriere (opțional)</label>
                     <textarea asp-for="Description" class="form-control" rows="4"
                               placeholder="Câteva cuvinte despre rețetele din această colecție"></textarea>
                     <span asp-validation-for="Description" class="text-danger small"></span>
                 </div>
 
-                <div class="form-check form-switch">
-                    <input asp-for="IsPublic" class="form-check-input" type="checkbox" role="switch" />
-                    <label asp-for="IsPublic" class="form-check-label">Colecție publică</label>
-                    <div class="form-text">Dacă este bifată, colecția va putea fi văzută și de ceilalți utilizatori.</div>
+                <div class="rb-switch-box rounded-3 p-3">
+                    <div class="form-check form-switch mb-0">
+                        <input asp-for="IsPublic" class="form-check-input" type="checkbox" role="switch" />
+                        <label asp-for="IsPublic" class="form-check-label fw-semibold">Colecție publică</label>
+                        <div class="form-text mt-1 mb-0">Dacă este bifată, colecția va putea fi văzută și de ceilalți utilizatori.</div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="d-flex justify-content-end gap-2">
-            <a asp-controller="Collections" asp-action="Index" class="btn btn-outline-secondary">Renunță</a>
-            <button type="submit" class="btn btn-primary">Creează colecția</button>
+            <a asp-controller="Collections" asp-action="Index" class="btn btn-outline-secondary px-3">Renunță</a>
+            <button type="submit" class="btn btn-recipe px-4 fw-semibold">
+                <i class="bi bi-plus-lg me-1"></i>Creează colecția
+            </button>
         </div>
     </form>
 </div>

@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="ro">
 <head>
     <meta charset="utf-8" />
@@ -9,77 +12,77 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RecipeBox.styles.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand-lg navbar-light rb-navbar mb-4">
+            <div class="container">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-journal-richtext me-1"></i>Gusturi, nu vorbe
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                    <ul class="navbar-nav flex-grow-1 ms-lg-3 gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Acasă</a>
+                            <a class="nav-link @(currentController == "Home" ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">Acasă</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark text-nowrap" asp-area="" asp-controller="Recipes" asp-action="Index">
-                                Rețete
-                            </a>
+                            <a class="nav-link text-nowrap @(currentController == "Recipes" ? "active" : "")"
+                               asp-area="" asp-controller="Recipes" asp-action="Index">Rețete</a>
                         </li>
                         <li class="nav-item">
                             @if (User.IsInRole("Admin") || User.IsInRole("User"))
                             {
-                                <a class="nav-link text-dark text-nowrap" asp-area="" asp-controller="Collections" asp-action="Index">
-                                    Colecții
-                                </a>
+                                <a class="nav-link text-nowrap @(currentController == "Collections" ? "active" : "")"
+                                   asp-area="" asp-controller="Collections" asp-action="Index">Colecții</a>
                             }
                             else
                             {
-                                <a class="nav-link text-dark text-nowrap" asp-area="" asp-controller="Collections" asp-action="Public">
-                                    Colecții
-                                </a>
+                                <a class="nav-link text-nowrap @(currentController == "Collections" ? "active" : "")"
+                                   asp-area="" asp-controller="Collections" asp-action="Public">Colecții</a>
                             }
                         </li>
-                        @if(User.IsInRole("Admin") || User.IsInRole("User"))
+                        @if (User.IsInRole("Admin") || User.IsInRole("User"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark text-nowrap" asp-area="" asp-controller="Recipes" asp-action="New">
-                                    <i class="bi bi-plus-circle"></i> Adaugă rețetă
+                                <a class="nav-link text-nowrap" asp-area="" asp-controller="Recipes" asp-action="New">
+                                    <i class="bi bi-plus-circle me-1"></i>Adaugă rețetă
                                 </a>
                             </li>
                         }
-                        @if(User.IsInRole("Admin"))
+                        @if (User.IsInRole("Admin"))
                         {
-                           <li class="nav-item">
-                               <a class="nav-link text-dark" href="#">Categorii</a>
-                           </li>     
+                            <li class="nav-item">
+                                <a class="nav-link" href="#">Categorii</a>
+                            </li>
                         }
                     </ul>
-
-                    <form class="d-flex me-3 my-2 my-lg-0" method="get" asp-area="" asp-controller="Recipes" asp-action="Index">
-                        <input class="form-control form-control-sm me-2" type="search" name="search" placeholder="Caută o rețetă" aria-label="Caută" 
-                                value="@ViewBag.SearchString"/>
-                        <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Caută">
+                    <form class="d-flex me-lg-3 my-2 my-lg-0 rb-search-form" method="get" asp-area="" asp-controller="Recipes" asp-action="Index">
+                        <input class="form-control form-control-sm rb-search-input me-2"
+                               type="search"
+                               name="search"
+                               placeholder="Caută o rețetă"
+                               aria-label="Caută"
+                               value="@ViewBag.SearchString" />
+                        <button class="btn rb-search-btn btn-sm" type="submit" aria-label="Caută">
                             <i class="bi bi-search"></i>
                         </button>
                     </form>
 
                     <partial name="_LoginPartial" />
-
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-4">
             @if (TempData["message"] != null)
             {
                 <div class="alert @(TempData["messageType"] ?? "alert-success") alert-dismissible fade show" role="alert">
@@ -91,7 +94,7 @@
         </main>
     </div>
 
-    <footer class="border-top bg-white text-muted mt-auto py-3">
+    <footer class="rb-footer mt-auto py-3">
         <div class="container">
             <div class="row align-items-center gy-2">
                 <div class="col-md-6 text-center text-md-start">
@@ -100,9 +103,9 @@
                     </span>
                     <span class="ms-2 small">&copy; @DateTime.Now.Year RecipeBox</span>
                 </div>
-                <div class="col-md-6 text-center text-md-end small"> 
+                <div class="col-md-6 text-center text-md-end small">
                     <a class="text-muted text-decoration-none" asp-area="" asp-controller="Home" asp-action="Privacy">Confidențialitate</a>
-                </div> 
+                </div>
             </div>
         </div>
     </footer>

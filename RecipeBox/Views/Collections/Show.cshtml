@@ -5,33 +5,33 @@
     int recipeCount = Model.CollectionRecipes.Count;
 
     string authorName = $"{Model.User?.FirstName} {Model.User?.LastName}".Trim();
-    if(string.IsNullOrEmpty(authorName))
+    if (string.IsNullOrEmpty(authorName))
     {
         authorName = Model.User?.UserName ?? "Utilizator";
     }
 }
 
-<div class="mb-3">
+<div class="mb-3 pt-1">
     @if (canEdit)
     {
-        <a asp-controller="Collections" asp-action="Index" class="text-decoration-none text-muted small">
+        <a asp-controller="Collections" asp-action="Index" class="text-decoration-none text-muted small rb-back-link">
             <i class="bi bi-arrow-left me-1"></i>Înapoi la colecțiile mele
         </a>
     }
     else
     {
-        <a asp-controller="Collections" asp-action="Public" class="text-decoration-none text-muted small">
+        <a asp-controller="Collections" asp-action="Public" class="text-decoration-none text-muted small rb-back-link">
             <i class="bi bi-arrow-left me-1"></i>Înapoi la colecții publice
         </a>
     }
 </div>
 
-<div class="card shadow-sm border-0 rounded-3 mb-4">
+<div class="card border-0 rounded-3 shadow-sm rb-collection-header mb-4">
     <div class="card-body p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <h1 class="h3 font-recipe mb-0">@Model.Name</h1>
+                    <h1 class="h3 font-recipe fw-bold mb-0">@Model.Name<span class="rb-accent-dot">.</span></h1>
 
                     @if (Model.IsPublic)
                     {
@@ -49,7 +49,7 @@
 
                 @if (!string.IsNullOrWhiteSpace(Model.Description))
                 {
-                    <p class="text-muted mb-2">@Model.Description</p>
+                    <p class="text-muted mb-3">@Model.Description</p>
                 }
 
                 <div class="d-flex flex-wrap gap-3 text-muted small">
@@ -84,7 +84,7 @@
                         }
                     </form>
 
-                    <a class="btn btn-sm btn-outline-primary"
+                    <a class="btn btn-sm btn-recipe-outline"
                        asp-controller="Collections" asp-action="Edit" asp-route-id="@Model.Id">
                         <i class="bi bi-pencil me-1"></i>Editează
                     </a>
@@ -107,16 +107,16 @@
 
 @if (!Model.CollectionRecipes.Any())
 {
-    <div class="card shadow-sm border-0 rounded-3 text-center py-5">
-        <div class="card-body">
-            <i class="bi bi-journal-x fs-1 text-muted d-block mb-2"></i>
-            <h3 class="h6 fw-bold">Colecția este goală</h3>
-            <p class="text-muted small mb-3">Nu ai adăugat încă nicio rețetă aici.</p>
-            <a class="btn btn-sm btn-outline-primary"
-               asp-controller="Recipes" asp-action="Index">
-                Explorează rețetele
-            </a>
-        </div>
+    <div class="rb-empty-state text-center py-5 px-3">
+        <i class="bi bi-journal-x fs-1 text-muted d-block mb-3"></i>
+        <h3 class="h6 fw-bold mb-2">Colecția este goală</h3>
+        <p class="text-muted small mb-3">
+            @(canEdit ? "Nu ai adăugat încă nicio rețetă aici." : "Nu există încă rețete în această colecție.")
+        </p>
+        <a class="btn btn-recipe-outline btn-sm px-3"
+           asp-controller="Recipes" asp-action="Index">
+            Explorează rețetele
+        </a>
     </div>
 }
 else
@@ -134,25 +134,24 @@ else
                 <div class="position-relative h-100">
                     <partial name="_RecipeCardPartial" model="recipe" />
 
-                            @if (canEdit)
-                            {
-                                <form method="post" asp-controller="Collections" asp-action="RemoveRecipe"
-                                      class="position-absolute top-0 end-0 m-2 z-1"
-                                      data-confirm="Rețeta „@recipe.Title” va fi scoasă din această colecție."
-                                      data-confirm-title="Scoți rețeta?"
-                                      data-confirm-btn="Scoate">
-
-                                    <input type="hidden" name="collectionId" value="@Model.Id" />
-                                    <input type="hidden" name="recipeId" value="@recipe.Id" />
-                                    <button type="submit" 
-                                        class="btn btn-sm btn-danger shadow-sm rounded-circle"
-                                        style="width: 32px; height: 32px; padding: 0;"
-                                        title="Scoate din colecție"
-                                        aria-label="Scoate din colecție">
-                                        <i class="bi bi-x-lg"></i>
-                                    </button>
-                                </form>
-                            }
+                    @if (canEdit)
+                    {
+                        <form method="post" asp-controller="Collections" asp-action="RemoveRecipe"
+                              class="position-absolute top-0 end-0 m-2 z-1"
+                              data-confirm="Rețeta „@recipe.Title” va fi scoasă din această colecție."
+                              data-confirm-title="Scoți rețeta?"
+                              data-confirm-btn="Scoate">
+                            <input type="hidden" name="collectionId" value="@Model.Id" />
+                            <input type="hidden" name="recipeId" value="@recipe.Id" />
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger shadow-sm rounded-circle"
+                                    style="width: 32px; height: 32px; padding: 0;"
+                                    title="Scoate din colecție"
+                                    aria-label="Scoate din colecție">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </form>
+                    }
                 </div>
             </div>
         }

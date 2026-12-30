@@ -1,138 +1,183 @@
 ﻿@model RecipeBox.Models.Recipe
-
 @{
+    ViewData["Title"] = Model.Title;
+
     string? currentUserId = ViewBag.CurrentUserId;
     bool isLiked = currentUserId != null && (Model.Votes?.Any(v => v.UserId == currentUserId) ?? false);
     int votesCount = Model.Votes?.Count ?? 0;
     var userCollections = ViewBag.UserCollections as List<RecipeBox.Models.Collection> ?? new List<RecipeBox.Models.Collection>();
+    var imageUrl = Model.MediaItems?.FirstOrDefault(m => m.Type == RecipeBox.Models.MediaType.Image)?.PathOrUrl;
 }
 
-<div class="d-flex align-items-center gap-3 mb-2">
-    <h2 class="mb-0">@Model.Title</h2>
-
-    @if (User.IsInRole("User") || User.IsInRole("Admin"))
-    {
-        <button type="button"
-                class="btn @(isLiked ? "btn-danger" : "btn-outline-danger") d-flex align-items-center gap-1"
-                onclick="toggleVote(@Model.Id, this)">
-            <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
-            <span class="vote-count">@votesCount</span>
-        </button>
-    }
-    else
-    {
-        <a asp-area="Identity" asp-page="/Account/Login"
-           class="btn btn-outline-danger d-flex align-items-center gap-1"
-           title="Autentifică-te pentru a vota">
-            <i class="bi bi-heart"></i>
-            <span>@votesCount</span>
-        </a>
-    }
+<div class="pt-2 mb-3">
+    <a class="btn btn-recipe-outline btn-sm" asp-controller="Recipes" asp-action="Index">
+        <i class="bi bi-arrow-left me-1"></i>Înapoi la rețete
+    </a>
 </div>
 
-<p>
-    @Model.Category?.Name, @Model.PrepTimeMinutes min, @Model.Servings porții,
-    de @Model.User?.FirstName @Model.User?.LastName
-</p>
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        @if (Model.Category != null)
+        {
+            <div class="rb-card-cat mb-1">@Model.Category.Name</div>
+        }
+        <h1 class="rb-page-title mb-2">@Model.Title<span class="rb-accent-dot">.</span></h1>
+        <div class="d-flex flex-wrap gap-3 small text-muted">
+            <span><i class="bi bi-clock me-1"></i>@Model.PrepTimeMinutes min</span>
+            <span><i class="bi bi-people me-1"></i>@Model.Servings porții</span>
+            @if (Model.User != null)
+            {
+                <span><i class="bi bi-person me-1"></i>@Model.User.FirstName @Model.User.LastName</span>
+            }
+        </div>
+    </div>
 
-<h4>
-    Ingrediente
-</h4>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @if (User.IsInRole("User") || User.IsInRole("Admin"))
+        {
+            <button type="button"
+                    class="btn @(isLiked ? "btn-danger" : "btn-outline-danger") rb-vote-btn btn-sm d-inline-flex align-items-center gap-1"
+                    onclick="toggleVote(@Model.Id, this)">
+                <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                <span class="vote-count">@votesCount</span>
+            </button>
 
-<ul>
-    @foreach (var ingredient in Model.Ingredients)
-    {
-        <li>@ingredient.Text</li>
-    }
-</ul>
+            <button type="button"
+                    class="btn btn-recipe-outline btn-sm d-inline-flex align-items-center gap-1"
+                    data-bs-toggle="modal"
+                    data-bs-target="#saveToCollectionModal">
+                <i class="bi bi-bookmark-plus"></i>Salvează
+            </button>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Login"
+               class="btn btn-outline-danger rb-vote-btn btn-sm d-inline-flex align-items-center gap-1"
+               title="Autentifică-te pentru a vota">
+                <i class="bi bi-heart"></i>
+                <span>@votesCount</span>
+            </a>
+        }
 
-<h4>Mod de preparare</h4>
-<p>@Model.Description</p>
+        @if (ViewBag.CanEdit == true)
+        {
+            <a class="btn btn-recipe-outline btn-sm d-inline-flex align-items-center gap-1"
+               asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id">
+                <i class="bi bi-pencil"></i>Editează
+            </a>
 
-@foreach (var rt in Model.RecipeTags)
+            <form method="post" asp-controller="Recipes" asp-action="Delete" asp-route-id="@Model.Id" class="d-inline"
+                  data-confirm="Rețeta „@Model.Title” va fi ștearsă definitiv.">
+                <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-trash"></i>Șterge
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-4">
+        <div class="rb-panel p-4">
+            <h2 class="rb-panel-title mb-3">Ingrediente</h2>
+            @if (Model.Ingredients != null && Model.Ingredients.Any())
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var ingredient in Model.Ingredients)
+                    {
+                        <li class="rb-ingredient">@ingredient.Text?.TrimStart('-', '–', '•', '*', ' ')</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">Nu au fost adăugate ingrediente.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        @if (!string.IsNullOrWhiteSpace(imageUrl))
+        {
+            <div class="rb-panel overflow-hidden">
+                <img src="@imageUrl" class="w-100 object-fit-cover d-block" style="max-height: 420px;" alt="@Model.Title" />
+            </div>
+        }
+
+        <div class="rb-panel p-4">
+            <h2 class="rb-panel-title mb-3">Mod de preparare</h2>
+            <p class="rb-prose mb-0">@Model.Description</p>
+
+            @if (Model.RecipeTags != null && Model.RecipeTags.Any())
+            {
+                <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                    @foreach (var rt in Model.RecipeTags)
+                    {
+                        <span class="rb-tag">#@rt.Tag?.Name</span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (User.IsInRole("User") || User.IsInRole("Admin"))
 {
-    <span class="badge bg-success">#@rt.Tag?.Name</span>
-}
-
-<div class="my-3">
-    @if (User.IsInRole("User") || User.IsInRole("Admin"))
-    {
-        <button type="button"
-                class="btn btn-sm btn-outline-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#saveToCollectionModal">
-            <i class="bi bi-bookmark-plus me-1"></i>Salvează
-        </button>
-
-        <div class="modal fade" id="saveToCollectionModal" tabindex="-1" aria-labelledby="saveToCollectionTitle" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm">
-                <div class="modal-content border-0 rounded-3 shadow">
-                    <div class="modal-header border-0 pb-0">
-                        <h2 class="h5 modal-title mb-0" id="saveToCollectionTitle">Salvează în colecție</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
-                    </div>
-                    <div class="modal-body">
-                        @if (userCollections.Any())
-                        {
-                            <div class="d-flex flex-column gap-2">
-                                @foreach (var col in userCollections)
+    <div class="modal fade" id="saveToCollectionModal" tabindex="-1" aria-labelledby="saveToCollectionTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm">
+            <div class="modal-content rb-panel border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h2 class="h5 modal-title mb-0" id="saveToCollectionTitle">Salvează în colecție</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
+                </div>
+                <div class="modal-body">
+                    @if (userCollections.Any())
+                    {
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var col in userCollections)
+                            {
+                                bool alreadyIn = col.CollectionRecipes?.Any(cr => cr.RecipeId == Model.Id) ?? false;
+                                if (alreadyIn)
                                 {
-                                    bool alreadyIn = col.CollectionRecipes.Any(cr => cr.RecipeId == Model.Id);
-                                    if (alreadyIn)
-                                    {
-                                        <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-2 rounded-2 border bg-light text-muted">
-                                            <span class="text-truncate me-2">
-                                                <i class="bi @(col.IsPublic ? "bi-globe2" : "bi-lock") me-1 small"></i>@col.Name
-                                            </span>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle text-nowrap">
-                                                <i class="bi bi-check-lg me-1"></i>Salvată
-                                            </span>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <form method="post" asp-controller="Collections" asp-action="AddRecipe">
-                                            <input type="hidden" name="collectionId" value="@col.Id" />
-                                            <input type="hidden" name="recipeId" value="@Model.Id" />
-                                            <button type="submit"
-                                                    class="list-group-item list-group-item-action w-100 d-flex justify-content-between align-items-center px-3 py-2 rounded-2 border text-start">
-                                                <span class="text-truncate me-2">
-                                                    <i class="bi @(col.IsPublic ? "bi-globe2" : "bi-lock") me-1 small text-muted"></i>@col.Name
-                                                </span>
-                                                <i class="bi bi-plus-lg text-muted"></i>
-                                            </button>
-                                        </form>
-                                    }
+                                    <div class="d-flex justify-content-between align-items-center px-3 py-2 rounded-2 border bg-light text-muted">
+                                        <span class="text-truncate me-2">
+                                            <i class="bi @(col.IsPublic ? "bi-globe2" : "bi-lock") me-1 small"></i>@col.Name
+                                        </span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle text-nowrap">
+                                            <i class="bi bi-check-lg me-1"></i>Salvată
+                                        </span>
+                                    </div>
                                 }
-                            </div>
-                        }
-                        else
-                        {
-                            <p class="text-muted small mb-0">Nu ai încă nicio colecție.</p>
-                        }
-                    </div>
-                    <div class="modal-footer border-0 pt-0">
-                        <a class="btn btn-sm btn-outline-primary w-100"
-                           asp-controller="Collections" asp-action="New">
-                            <i class="bi bi-plus-circle me-1"></i>Colecție nouă
-                        </a>
-                    </div>
+                                else
+                                {
+                                    <form method="post" asp-controller="Collections" asp-action="AddRecipe">
+                                        <input type="hidden" name="collectionId" value="@col.Id" />
+                                        <input type="hidden" name="recipeId" value="@Model.Id" />
+                                        <button type="submit"
+                                                class="btn btn-recipe-outline w-100 d-flex justify-content-between align-items-center px-3 py-2 text-start">
+                                            <span class="text-truncate me-2">
+                                                <i class="bi @(col.IsPublic ? "bi-globe2" : "bi-lock") me-1 small opacity-75"></i>@col.Name
+                                            </span>
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                    </form>
+                                }
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Nu ai încă nicio colecție.</p>
+                    }
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <a class="btn btn-recipe btn-sm w-100" asp-controller="Collections" asp-action="New">
+                        <i class="bi bi-plus-circle me-1"></i>Colecție nouă
+                    </a>
                 </div>
             </div>
         </div>
-    }
-</div>
-
-@if (ViewBag.CanEdit == true)
-{
-    <a class="btn btn-warning" asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id">Editează</a>
-
-    <form method="post" asp-controller="Recipes" asp-action="Delete" asp-route-id="@Model.Id" class="d-inline"
-          data-confirm="Rețeta „@Model.Title” va fi ștearsă definitiv.">
-        <button type="submit" class="btn btn-danger">Șterge</button>
-    </form>
+    </div>
 }
-
-<a class="btn btn-secondary" asp-controller="Recipes" asp-action="Index">Înapoi la rețete</a>
 
 <partial name="_CommentsPartial" model="Model" />

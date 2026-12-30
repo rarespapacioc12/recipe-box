@@ -1,52 +1,115 @@
 ﻿@{
-    var recipes = ViewBag.Recipes as IEnumerable<RecipeBox.Models.Recipe> ?? Enumerable.Empty<RecipeBox.Models.Recipe>();
-    string? searchString = ViewBag.SearchString as string;
-    bool hasSearch = !string.IsNullOrWhiteSpace(searchString);
+    ViewData["Title"] = "Rețete";
+
+    var recipes = ViewBag.Recipes as List<RecipeBox.Models.Recipe> ?? new List<RecipeBox.Models.Recipe>();
+    var categories = ViewBag.Categories as List<RecipeBox.Models.Category> ?? new List<RecipeBox.Models.Category>();
+    string currentSort = ViewBag.Sort as string ?? "recent";
+    int? selectedCategoryId = ViewBag.SelectedCategoryId;
+    string? search = ViewBag.SearchString as string;
+    if (string.IsNullOrWhiteSpace(search))
+    {
+        search = null;
+    }
 }
 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <h2 class="mb-0 font-recipe">Rețete</h2>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 mb-3">
+    <h1 class="rb-page-title mb-0">
+        REȚETE<span class="rb-accent-dot">.</span>
+    </h1>
 
     @if (User.IsInRole("User") || User.IsInRole("Admin"))
     {
-        <a class="btn btn-warning text-dark fw-semibold rounded-pill px-3 shadow-sm"
+        <a class="btn btn-recipe px-3 py-2 fw-semibold"
            asp-controller="Recipes" asp-action="New">
             <i class="bi bi-plus-lg me-1"></i> Adaugă rețetă
         </a>
     }
 </div>
 
-@if (recipes.Any())
+<div class="rb-toolbar d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div class="d-flex flex-wrap gap-2 pb-2">
+        <a asp-controller="Recipes" asp-action="Index"
+           asp-route-sort="@currentSort"
+           asp-route-search="@search"
+           class="rb-chip @(selectedCategoryId == null ? "active" : "")">
+            Toate
+        </a>
+
+        @foreach (var cat in categories)
+        {
+            <a asp-controller="Recipes" asp-action="Index"
+               asp-route-categoryId="@cat.Id"
+               asp-route-sort="@currentSort"
+               asp-route-search="@search"
+               class="rb-chip @(selectedCategoryId == cat.Id ? "active" : "")">
+                @cat.Name
+            </a>
+        }
+    </div>
+
+    <ul class="nav rb-sort-tabs">
+        <li class="nav-item">
+            <a class="nav-link @(currentSort == "recent" ? "active" : "")"
+               asp-controller="Recipes" asp-action="Index"
+               asp-route-sort="recent"
+               asp-route-categoryId="@selectedCategoryId"
+               asp-route-search="@search">
+                Recente
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentSort == "popular" ? "active" : "")"
+               asp-controller="Recipes" asp-action="Index"
+               asp-route-sort="popular"
+               asp-route-categoryId="@selectedCategoryId"
+               asp-route-search="@search">
+                Populare
+            </a>
+        </li>
+    </ul>
+</div>
+
+@if (recipes.Count == 0)
 {
-    if (hasSearch)
+    <div class="rb-empty-state text-center py-5 px-3">
+        <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+        @if (search != null)
+        {
+            <h3 class="h5 mb-2">Nu s-au găsit rezultate pentru „@search”</h3>
+            <a asp-controller="Recipes" asp-action="Index" class="btn btn-recipe-outline btn-sm px-3 mt-2">
+                <i class="bi bi-arrow-left me-1"></i>Vezi toate rețetele
+            </a>
+        }
+        else if (selectedCategoryId != null)
+        {
+            <p class="mb-3 text-muted">Nu există rețete care să corespundă filtrului selectat.</p>
+            <a asp-controller="Recipes" asp-action="Index" class="btn btn-recipe-outline btn-sm px-3">
+                Vezi toate rețetele
+            </a>
+        }
+        else
+        {
+            <h3 class="h5 mb-2">Nu există încă rețete</h3>
+            <p class="text-muted mb-0">Rețetele adăugate vor apărea aici.</p>
+        }
+    </div>
+}
+else
+{
+    if (search != null)
     {
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-            <p class="text-muted mb-0">
-                Rezultate pentru: <strong>„@searchString”</strong>
+            <p class="text-muted small mb-0">
+                Rezultate pentru: <strong class="text-dark">„@search”</strong>
             </p>
-            <a class="btn btn-sm btn-outline-secondary rounded-pill"
-               asp-controller="Recipes" asp-action="Index">
+            <a class="btn btn-recipe-outline btn-sm"
+               asp-controller="Recipes" asp-action="Index"
+               asp-route-categoryId="@selectedCategoryId"
+               asp-route-sort="@currentSort">
                 <i class="bi bi-x-lg me-1"></i>Șterge căutarea
             </a>
         </div>
     }
-
-    <ul class="nav nav-pills mb-4">
-        <li class="nav-item">
-            <a class="nav-link @(ViewBag.Sort == "recent" ? "active" : "")"
-               asp-controller="Recipes" asp-action="Index"
-               asp-route-sort="recent"
-               asp-route-search="@searchString"
-               style="@(ViewBag.Sort == "recent" ? "background-color: #d96b27;" : "")">Recente</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link @(ViewBag.Sort == "popular" ? "active" : "")"
-               asp-controller="Recipes" asp-action="Index"
-               asp-route-sort="popular"
-               asp-route-search="@searchString"
-               style="@(ViewBag.Sort == "popular" ? "background-color: #d96b27;" : "")">Populare</a>
-        </li>
-    </ul>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         @foreach (var recipe in recipes)
@@ -58,24 +121,4 @@
     </div>
 
     <partial name="_PaginationPartial" />
-}
-else
-{
-    <div class="text-center py-5 px-3 border rounded-3 bg-light my-4">
-        <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
-        @if (hasSearch)
-        {
-            <h3 class="h5 mb-2">Nu s-au găsit rezultate pentru „@searchString”</h3>
-            
-            <a class="btn btn-outline-secondary rounded-pill btn-sm px-3"
-               asp-controller="Recipes" asp-action="Index">
-                <i class="bi bi-arrow-left me-1"></i>Vezi toate rețetele
-            </a>
-        }
-        else
-        {
-            <h3 class="h5 mb-2">Nu există încă rețete</h3>
-            <p class="text-muted mb-0">Rețetele adăugate vor apărea aici.</p>
-        }
-    </div>
 }
