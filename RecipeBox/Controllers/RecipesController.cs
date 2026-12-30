@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using RecipeBox.Data;
 using RecipeBox.Models;
+using RecipeBox.Services;
 
 namespace RecipeBox.Controllers;
 
@@ -13,27 +14,33 @@ public class RecipesController : Controller
     private readonly ApplicationDbContext db;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _env;
+    private readonly IRecipeSearchService _searchService;
     public RecipesController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment env
+        IWebHostEnvironment env,
+        IRecipeSearchService searchService
     )
     {
         db = context;
         _userManager = userManager;
         _env = env;
+        _searchService = searchService;
     }
 
-    public async Task<IActionResult> Index(int page = 1, string sort = "recent")
+    public async Task<IActionResult> Index(int page = 1, string sort = "recent", string? search = null)
     {
         int perPage = 6;
 
         sort = sort == "popular" ? "popular" : "recent";
+        string? trimSearch = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
 
-        var recipes = db.Recipes
+        IQueryable<Recipe> recipes = db.Recipes
             .Include(r => r.Category)
             .Include(r => r.User)
             .Include(r => r.Votes);
+
+        recipes = _searchService.Search(recipes, trimSearch);
 
         IOrderedQueryable<Recipe> query = sort == "popular"
             ? recipes.OrderByDescending(r => r.Votes.Count)
@@ -57,6 +64,7 @@ public class RecipesController : Controller
         ViewBag.CurrentPage = page;
         ViewBag.LastPage = lastPage;
         ViewBag.Sort = sort;
+        ViewBag.SearchString = trimSearch;
         ViewBag.CurrentUserId = _userManager.GetUserId(User);
 
         if (TempData.ContainsKey("message"))

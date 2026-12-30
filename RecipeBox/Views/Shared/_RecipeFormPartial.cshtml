@@ -1,0 +1,79 @@
+﻿@model RecipeBox.Models.Recipe
+@{
+    var mediaError = ViewData.ModelState["mediaFile"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var embedError = ViewData.ModelState["embedUrl"]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="rb-panel p-4">
+            <h2 class="rb-panel-title mb-3">Conținut</h2>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-medium">Titlul rețetei</label>
+                <input asp-for="Title" class="form-control" placeholder="ex. Sarmale în foi de varză" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label for="ingredientsText" class="form-label fw-medium">Ingrediente (unul pe linie)</label>
+                <textarea name="ingredientsText" id="ingredientsText" class="form-control" rows="6"
+                          placeholder="500 g carne tocată&#10;1 ceapă&#10;100 g orez">@ViewBag.IngredientsText</textarea>
+            </div>
+
+            <label asp-for="Description" class="form-label fw-medium">Modul de preparare</label>
+            <textarea asp-for="Description" class="form-control" rows="8" maxlength="1000"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="rb-panel p-4">
+            <h2 class="rb-panel-title mb-3">Detalii</h2>
+
+            <div class="mb-3">
+                <label asp-for="CategoryId" class="form-label fw-medium">Categoria</label>
+                <select asp-for="CategoryId" asp-items="Model.Categ" class="form-select">
+                    <option value="">Alege categoria</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-6">
+                    <label asp-for="PrepTimeMinutes" class="form-label fw-medium">Timp (min)</label>
+                    <input asp-for="PrepTimeMinutes" class="form-control" min="1" max="1440" />
+                    <span asp-validation-for="PrepTimeMinutes" class="text-danger small"></span>
+                </div>
+                <div class="col-6">
+                    <label asp-for="Servings" class="form-label fw-medium">Porții</label>
+                    <input asp-for="Servings" class="form-control" min="1" max="100" />
+                    <span asp-validation-for="Servings" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="rb-panel p-4">
+            <h2 class="rb-panel-title mb-3">Imagine sau video</h2>
+
+            <div class="mb-3">
+                <label for="mediaFile" class="form-label fw-medium">Fișier (max. 10 MB)</label>
+                <input type="file" name="mediaFile" id="mediaFile" accept=".jpg,.jpeg,.png,.gif,.mp4,.mov"
+                       class="form-control @(mediaError != null ? "is-invalid" : "")" />
+                <div class="text-danger small">@mediaError</div>
+            </div>
+
+            <label for="embedUrl" class="form-label fw-medium">Sau link embed (ex. YouTube)</label>
+            <input type="url" name="embedUrl" id="embedUrl" value="@ViewBag.EmbedUrl" placeholder="https://"
+                   class="form-control @(embedError != null ? "is-invalid" : "")" />
+            <div class="text-danger small">@embedError</div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-recipe py-2 fw-semibold">@ViewData["SubmitLabel"]</button>
+            <a href="@ViewData["CancelUrl"]" class="btn btn-recipe-outline py-2">Renunță</a>
+        </div>
+    </div>
+</div>

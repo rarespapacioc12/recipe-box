@@ -3,39 +3,44 @@
     ViewData["Title"] = "Colecțiile mele";
 }
 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <h2 class="mb-0 font-recipe">Colecțiile mele</h2>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 mb-3">
+    <h1 class="rb-page-title mb-0">
+        COLECȚIILE MELE<span class="rb-accent-dot">.</span>
+    </h1>
 
-    <a class="btn btn-warning text-dark fw-semibold rounded-pill px-3 shadow-sm"
+    <a class="btn btn-recipe px-3 py-2 fw-semibold"
        asp-controller="Collections" asp-action="New">
         <i class="bi bi-plus-lg me-1"></i> Colecție nouă
     </a>
 </div>
 
-<ul class="nav nav-pills mb-4">
-    <li class="nav-item">
-        <a class="nav-link active"
-           asp-controller="Collections" asp-action="Index"
-           style="background-color: #d96b27;">Colecțiile mele</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark"
-           asp-controller="Collections" asp-action="Public">Colecții publice</a>
-    </li>
-</ul>
+<div class="rb-toolbar d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <ul class="nav rb-sort-tabs">
+        <li class="nav-item">
+            <a class="nav-link active"
+               asp-controller="Collections" asp-action="Index">
+                Colecțiile mele
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link"
+               asp-controller="Collections" asp-action="Public">
+                Colecții publice
+            </a>
+        </li>
+    </ul>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="card shadow-sm border-0 rounded-3 text-center py-5">
-        <div class="card-body">
-            <i class="bi bi-collection fs-1 text-muted d-block mb-2"></i>
-            <h3 class="h5 fw-bold">Nu ai creat nicio colecție încă</h3>
-            <p class="text-muted mb-3">Grupează rețetele preferate în colecții publice sau private.</p>
-            <a class="btn btn-warning text-dark fw-semibold rounded-pill px-4 shadow-sm"
-               asp-controller="Collections" asp-action="New">
-                <i class="bi bi-plus-lg me-1"></i> Creează prima colecție
-            </a>
-        </div>
+    <div class="rb-empty-state text-center py-5 px-3">
+        <i class="bi bi-collection fs-1 text-muted d-block mb-3"></i>
+        <h3 class="h5 fw-bold mb-2">Nu ai creat nicio colecție încă</h3>
+        <p class="text-muted mb-3">Grupează rețetele preferate în colecții publice sau private.</p>
+        <a class="btn btn-recipe px-4 fw-semibold"
+           asp-controller="Collections" asp-action="New">
+            <i class="bi bi-plus-lg me-1"></i> Creează prima colecție
+        </a>
     </div>
 }
 else
@@ -46,10 +51,15 @@ else
             int count = collection.CollectionRecipes.Count;
 
             <div class="col">
-                <div class="card h-100 shadow-sm border-0 rounded-3">
-                    <div class="card-body d-flex flex-column">
+                <div class="card h-100 border-0 rounded-3 shadow-sm rb-collection-card">
+                    <div class="card-body d-flex flex-column p-4">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <h3 class="h5 fw-bold mb-0">@collection.Name</h3>
+                            <h3 class="h5 fw-bold mb-0">
+                                <a class="text-decoration-none text-dark rb-collection-title"
+                                   asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id">
+                                    @collection.Name
+                                </a>
+                            </h3>
 
                             @if (collection.IsPublic)
                             {
@@ -70,7 +80,7 @@ else
                             <p class="text-muted small mb-3">@collection.Description</p>
                         }
 
-                        <div class="mt-auto">
+                        <div class="mt-auto pt-2">
                             <div class="d-flex justify-content-between text-muted small mb-3">
                                 <span>
                                     <i class="bi bi-journal-bookmark me-1"></i>@count @(count == 1 ? "rețetă" : "rețete")
@@ -79,12 +89,14 @@ else
                             </div>
 
                             <div class="d-flex gap-2">
-                                <a class="btn btn-sm btn-outline-primary flex-grow-1"
+                                <a class="btn btn-recipe-outline btn-sm flex-grow-1 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
                                    asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id">
-                                    Vezi
+                                    Vezi colecția <i class="bi bi-arrow-right"></i>
                                 </a>
-                                <a class="btn btn-sm btn-outline-secondary"
-                                   asp-controller="Collections" asp-action="Edit" asp-route-id="@collection.Id">
+                                <a class="btn btn-outline-secondary btn-sm px-3 d-inline-flex align-items-center justify-content-center rb-btn-icon"
+                                   asp-controller="Collections" asp-action="Edit" asp-route-id="@collection.Id"
+                                   title="Editează colecția"
+                                   aria-label="Editează colecția">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                             </div>

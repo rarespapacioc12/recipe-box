@@ -15,48 +15,46 @@
     var error = entry?.Errors.FirstOrDefault()?.ErrorMessage;
 }
 
-<section id="comentarii" class="comments mx-auto mt-4 pt-4 border-top">
-    <h2 class="h4 fw-bold mb-3">
+<section id="comentarii" class="mt-5 pt-4 border-top">
+    <h2 class="h4 fw-bold mb-3 d-flex align-items-center gap-2">
         Comentarii
-        <span class="badge bg-warning text-dark ms-1">@ViewBag.CommentCount</span>
+        <span class="badge rounded-pill" style="background: var(--recipe-primary); font-size: 0.78rem;">@ViewBag.CommentCount</span>
     </h2>
 
     @if (canPost)
     {
-        <div class="card shadow-sm border-0 rounded-3 mb-4">
-            <div class="card-body">
-                <form asp-controller="Recipes" asp-action="Show" asp-route-id="@Model.Id" method="post">
-                    <label for="Content" class="form-label fw-semibold">Adaugă un comentariu</label>
-                    <textarea name="Content" id="Content" rows="3" maxlength="500" required
-                              class="form-control @(error != null ? "is-invalid" : "")"
-                              placeholder="Ai gătit rețeta? Spune cum a ieșit.">@draft</textarea>
-                    @if (error != null)
-                    {
-                        <div class="invalid-feedback d-block">@error</div>
-                    }
-                    <div class="d-flex justify-content-between align-items-center mt-2">
-                        <small class="text-muted"><span id="contentCount">@draft.Length</span>/500</small>
-                        <button type="submit" class="btn btn-primary btn-sm px-3">Trimite comentariul</button>
-                    </div>
-                </form>
-            </div>
+        <div class="rb-panel p-4 mb-4">
+            <form asp-controller="Recipes" asp-action="Show" asp-route-id="@Model.Id" method="post">
+                <label for="Content" class="form-label fw-medium">Adaugă un comentariu</label>
+                <textarea name="Content" id="Content" rows="3" maxlength="500" required
+                          class="form-control @(error != null ? "is-invalid" : "")"
+                          placeholder="Ai gătit rețeta? Spune cum a ieșit.">@draft</textarea>
+                @if (error != null)
+                {
+                    <div class="invalid-feedback d-block">@error</div>
+                }
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted"><span id="contentCount">@draft.Length</span>/500</small>
+                    <button type="submit" class="btn btn-recipe btn-sm px-3 fw-semibold">Trimite comentariul</button>
+                </div>
+            </form>
         </div>
     }
     else if (User.Identity?.IsAuthenticated != true)
     {
-        <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-            <span>Autentifică-te pentru a lăsa un comentariu.</span>
-            <a class="btn btn-outline-primary btn-sm" asp-area="Identity" asp-page="/Account/Login"
+        <div class="rb-panel p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-muted small">Autentifică-te pentru a lăsa un comentariu.</span>
+            <a class="btn btn-recipe-outline btn-sm" asp-area="Identity" asp-page="/Account/Login"
                asp-route-returnUrl="@Url.Action("Show", "Recipes", new { id = Model.Id })">Autentificare</a>
         </div>
     }
 
     @if (!comments.Any())
     {
-        <p class="text-muted text-center py-3">
-            <i class="bi bi-chat-square-text d-block fs-2 mb-2"></i>
-            Nu există comentarii încă.
-        </p>
+        <div class="rb-empty-state text-center py-4 px-3 text-muted">
+            <i class="bi bi-chat-square-text d-block fs-3 mb-1"></i>
+            <span class="small">Nu există comentarii încă.</span>
+        </div>
     }
 
     @foreach (var comment in comments)
@@ -65,16 +63,16 @@
         var name = $"{comment.User?.FirstName} {comment.User?.LastName}".Trim();
         if (name == "") { name = "Utilizator"; }
 
-        <article class="card shadow-sm border-0 rounded-3 mb-3">
-            <div class="card-body d-flex gap-3">
+        <article class="rb-panel p-3 mb-3">
+            <div class="d-flex gap-3">
                 <div class="comment-avatar" aria-hidden="true">@name.Substring(0, 1).ToUpper()</div>
                 <div class="flex-grow-1 min-w-0">
-                    <div class="d-flex flex-wrap justify-content-between gap-1">
-                        <div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
+                        <div class="d-flex align-items-center gap-2">
                             <strong>@name</strong>
                             @if (isAuthor)
                             {
-                                <span class="badge bg-warning text-dark ms-1">Tu</span>
+                                <span class="rb-tag py-0">Tu</span>
                             }
                         </div>
                         <small class="text-muted">@comment.Date.ToString("dd.MM.yyyy HH:mm")</small>
@@ -85,12 +83,12 @@
                     {
                         <div class="d-flex justify-content-end gap-2 border-top pt-2 mt-3">
                             <a asp-controller="Comments" asp-action="Edit" asp-route-id="@comment.Id"
-                               class="btn btn-sm btn-outline-secondary">
+                               class="btn btn-recipe-outline btn-sm">
                                 <i class="bi bi-pencil me-1"></i>Editează
                             </a>
                             <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post"
                                   data-confirm="Comentariul va fi șters definitiv.">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
                                     <i class="bi bi-trash me-1"></i>Șterge
                                 </button>
                             </form>
@@ -100,21 +98,20 @@
             </div>
         </article>
     }
+
     @if (lastPage > 1)
     {
         <nav aria-label="Pagini comentarii">
             <ul class="pagination justify-content-center align-items-center gap-2">
                 <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                    <a class="page-link rounded-3" aria-label="Comentarii mai noi"
+                    <a class="page-link" aria-label="Comentarii mai noi"
                        href="/Recipes/Show/@Model.Id?page=@(currentPage - 1)#comentarii">
                         <i class="bi bi-chevron-left"></i>
                     </a>
                 </li>
-
                 <li class="small text-muted px-2">@currentPage / @lastPage</li>
-
                 <li class="page-item @(currentPage == lastPage ? "disabled" : "")">
-                    <a class="page-link rounded-3" aria-label="Comentarii mai vechi"
+                    <a class="page-link" aria-label="Comentarii mai vechi"
                        href="/Recipes/Show/@Model.Id?page=@(currentPage + 1)#comentarii">
                         <i class="bi bi-chevron-right"></i>
                     </a>
