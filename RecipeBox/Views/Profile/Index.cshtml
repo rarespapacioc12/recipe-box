@@ -1,0 +1,362 @@
+﻿@model RecipeBox.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Profilul meu";
+
+    var fullName = $"{Model.FirstName} {Model.LastName}".Trim();
+    var headerName = !string.IsNullOrWhiteSpace(Model.DisplayName)
+        ? Model.DisplayName
+        : (!string.IsNullOrWhiteSpace(fullName) ? fullName : "Utilizator");
+
+    var initial = headerName.Substring(0, 1).ToUpper();
+    var hasAvatar = !string.IsNullOrWhiteSpace(Model.AvatarPath);
+
+    var recipesCount = Model.Recipes.Count;
+    var collectionsCount = Model.Collections.Count;
+}
+
+<!-- Titlu pagină + acțiune rapidă -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 mb-3">
+    <h1 class="rb-page-title mb-0">
+        PROFILUL MEU<span class="rb-accent-dot">.</span>
+    </h1>
+
+    @if (Model.ActiveTab == "recipes")
+    {
+        <a class="btn btn-recipe px-3 py-2 fw-semibold"
+           asp-controller="Recipes" asp-action="New">
+            <i class="bi bi-plus-lg me-1"></i> Adaugă rețetă
+        </a>
+    }
+    else if (Model.ActiveTab == "collections")
+    {
+        <a class="btn btn-recipe px-3 py-2 fw-semibold"
+           asp-controller="Collections" asp-action="New">
+            <i class="bi bi-plus-lg me-1"></i> Colecție nouă
+        </a>
+    }
+</div>
+
+<!-- Antet profil -->
+<div class="rb-panel rb-collection-header p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4">
+        <div class="flex-shrink-0">
+            @if (hasAvatar)
+            {
+                <img src="@Model.AvatarPath"
+                     alt="Poza de profil pentru @headerName"
+                     class="rounded-circle object-fit-cover"
+                     style="width: 104px; height: 104px; border: 1px solid var(--rb-border);" />
+            }
+            else
+            {
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-1"
+                     style="width: 104px; height: 104px; background: var(--recipe-bg); color: var(--recipe-primary); border: 1px solid var(--rb-border);"
+                     aria-hidden="true">
+                    @initial
+                </div>
+            }
+        </div>
+
+        <div class="flex-grow-1 text-center text-md-start min-w-0">
+            <h2 class="h4 fw-bold mb-1" style="color: var(--rb-ink);">@headerName</h2>
+
+            @if (!string.IsNullOrWhiteSpace(Model.DisplayName) && !string.IsNullOrWhiteSpace(fullName))
+            {
+                <div class="small text-muted mb-2">@fullName</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Bio))
+            {
+                <p class="rb-prose small mb-3" style="color: var(--rb-muted);">@Model.Bio</p>
+            }
+            else
+            {
+                <p class="small fst-italic text-muted mb-3">Nu ai adăugat încă o descriere.</p>
+            }
+
+            <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-3 small text-muted">
+                <span>
+                    <i class="bi bi-journal-bookmark me-1"></i>
+                    <strong class="text-dark">@recipesCount</strong> @(recipesCount == 1 ? "rețetă" : "rețete")
+                </span>
+                <span>
+                    <i class="bi bi-collection me-1"></i>
+                    <strong class="text-dark">@collectionsCount</strong> @(collectionsCount == 1 ? "colecție" : "colecții")
+                </span>
+            </div>
+        </div>
+
+        @if (Model.ActiveTab != "edit")
+        {
+            <div class="flex-shrink-0">
+                <a asp-controller="Profile"
+                   asp-action="Index"
+                   asp-route-tab="edit"
+                   class="btn btn-recipe-outline btn-sm fw-semibold px-3">
+                    <i class="bi bi-pencil me-1"></i>Editează profilul
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Toolbar tab-uri -->
+<div class="rb-toolbar d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <ul class="nav rb-sort-tabs">
+        <li class="nav-item">
+            <a class="nav-link @(Model.ActiveTab == "recipes" ? "active" : "")"
+               asp-controller="Profile"
+               asp-action="Index"
+               asp-route-tab="recipes">
+                Rețetele mele (@recipesCount)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.ActiveTab == "collections" ? "active" : "")"
+               asp-controller="Profile"
+               asp-action="Index"
+               asp-route-tab="collections">
+                Colecțiile mele (@collectionsCount)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.ActiveTab == "edit" ? "active" : "")"
+               asp-controller="Profile"
+               asp-action="Index"
+               asp-route-tab="edit">
+                Editează profilul
+            </a>
+        </li>
+    </ul>
+</div>
+
+<!-- Conținut tab activ -->
+@if (Model.ActiveTab == "recipes")
+{
+    @if (Model.Recipes.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var recipe in Model.Recipes)
+            {
+                <div class="col">
+                    <partial name="_RecipeCardPartial" model="recipe" />
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="rb-empty-state text-center py-5 px-3">
+            <i class="bi bi-journal-plus fs-1 text-muted d-block mb-3"></i>
+            <h3 class="h5 fw-bold mb-2">Nu ai publicat nicio rețetă încă</h3>
+            <p class="text-muted mb-3">Rețetele pe care le adaugi vor apărea aici.</p>
+            <a asp-controller="Recipes" asp-action="New" class="btn btn-recipe px-4 fw-semibold">
+                <i class="bi bi-plus-lg me-1"></i> Adaugă prima rețetă
+            </a>
+        </div>
+    }
+}
+else if (Model.ActiveTab == "collections")
+{
+    @if (Model.Collections.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var collection in Model.Collections)
+            {
+                int count = collection.CollectionRecipes?.Count ?? 0;
+
+                <div class="col">
+                    <div class="card rb-panel rb-collection-card h-100">
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h3 class="h5 fw-bold mb-0">
+                                    <a class="text-decoration-none text-dark rb-collection-title"
+                                       asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id">
+                                        @collection.Name
+                                    </a>
+                                </h3>
+
+                                @if (collection.IsPublic)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle text-nowrap">
+                                        <i class="bi bi-globe2 me-1"></i>Publică
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-nowrap">
+                                        <i class="bi bi-lock me-1"></i>Privată
+                                    </span>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(collection.Description))
+                            {
+                                <p class="text-muted small mb-3">@collection.Description</p>
+                            }
+
+                            <div class="mt-auto pt-2">
+                                <div class="d-flex justify-content-between text-muted small mb-3">
+                                    <span>
+                                        <i class="bi bi-journal-bookmark me-1"></i>@count @(count == 1 ? "rețetă" : "rețete")
+                                    </span>
+                                    <span>@collection.CreatedAt.ToString("dd.MM.yyyy")</span>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-recipe-outline btn-sm flex-grow-1 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
+                                       asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id">
+                                        Vezi colecția <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                    <a class="btn btn-outline-secondary btn-sm px-3 d-inline-flex align-items-center justify-content-center rb-btn-icon"
+                                       asp-controller="Collections" asp-action="Edit" asp-route-id="@collection.Id"
+                                       title="Editează colecția"
+                                       aria-label="Editează colecția">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="rb-empty-state text-center py-5 px-3">
+            <i class="bi bi-collection fs-1 text-muted d-block mb-3"></i>
+            <h3 class="h5 fw-bold mb-2">Nu ai creat nicio colecție încă</h3>
+            <p class="text-muted mb-3">Grupează rețetele preferate în colecții publice sau private.</p>
+            <a asp-controller="Collections" asp-action="New" class="btn btn-recipe px-4 fw-semibold">
+                <i class="bi bi-plus-lg me-1"></i> Creează prima colecție
+            </a>
+        </div>
+    }
+}
+else if (Model.ActiveTab == "edit")
+{
+    <form asp-controller="Profile"
+          asp-action="Edit"
+          method="post"
+          enctype="multipart/form-data"
+          class="rb-form">
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+        <div class="row g-4 align-items-start">
+            <!-- Stânga: poză de profil -->
+            <div class="col-lg-4">
+                <div class="rb-panel p-4">
+                    <h2 class="rb-panel-title mb-3">Poză de profil</h2>
+
+                    <div class="d-flex justify-content-center mb-3">
+                        <img id="avatarPreview"
+                             src="@(hasAvatar ? Model.AvatarPath : "")"
+                             alt="Previzualizare avatar"
+                             class="rounded-circle object-fit-cover @(hasAvatar ? "" : "d-none")"
+                             style="width: 120px; height: 120px; border: 1px solid var(--rb-border);" />
+                        <div id="avatarPlaceholder"
+                             class="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-1 @(hasAvatar ? "d-none" : "")"
+                             style="width: 120px; height: 120px; background: var(--recipe-bg); color: var(--recipe-primary); border: 1px solid var(--rb-border);"
+                             aria-hidden="true">
+                            @initial
+                        </div>
+                    </div>
+
+                    <label asp-for="AvatarFile" class="form-label fw-medium">Încarcă o poză</label>
+                    <input asp-for="AvatarFile"
+                           id="avatarInput"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="form-text">Opțional. Formate: .jpg, .jpeg, .png, .webp (max. 10 MB).</div>
+                    <span asp-validation-for="AvatarFile" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Dreapta: detalii cont -->
+            <div class="col-lg-8">
+                <div class="rb-panel p-4 mb-3">
+                    <h2 class="rb-panel-title mb-3">Detalii profil</h2>
+
+                    <div class="mb-3">
+                        <label asp-for="DisplayName" class="form-label fw-medium"></label>
+                        <input asp-for="DisplayName" class="form-control" placeholder="ex. ion_bucatar" />
+                        <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label fw-medium"></label>
+                            <input asp-for="FirstName" class="form-control" placeholder="Prenumele tău" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label fw-medium"></label>
+                            <input asp-for="LastName" class="form-control" placeholder="Numele tău" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <label asp-for="Bio" class="form-label fw-medium"></label>
+                    <textarea asp-for="Bio"
+                              class="form-control"
+                              rows="5"
+                              maxlength="1000"
+                              placeholder="Scrie câteva rânduri despre tine și ce îți place să gătești..."></textarea>
+                    <div class="form-text">Minim 10 caractere (dacă o completezi), maxim 1000 de caractere.</div>
+                    <span asp-validation-for="Bio" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-controller="Profile"
+                       asp-action="Index"
+                       asp-route-tab="recipes"
+                       class="btn btn-recipe-outline px-3">
+                        Renunță
+                    </a>
+                    <button type="submit" class="btn btn-recipe px-4 fw-semibold">
+                        <i class="bi bi-check-lg me-1"></i>Salvează modificările
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const rawInput = document.getElementById("avatarInput");
+            const rawPreview = document.getElementById("avatarPreview");
+            const placeholder = document.getElementById("avatarPlaceholder");
+            let currentObjectUrl = "";
+
+            if (!(rawInput instanceof HTMLInputElement) || !(rawPreview instanceof HTMLImageElement)) {
+                return;
+            }
+
+            const input = rawInput;
+            const preview = rawPreview;
+
+            input.addEventListener("change", function () {
+                const file = input.files && input.files[0];
+                if (!file) return;
+
+                if (currentObjectUrl) {
+                    URL.revokeObjectURL(currentObjectUrl);
+                }
+
+                currentObjectUrl = URL.createObjectURL(file);
+                preview.src = currentObjectUrl;
+                preview.classList.remove("d-none");
+                if (placeholder) {
+                    placeholder.classList.add("d-none");
+                }
+            });
+        })();
+    </script>
+}
