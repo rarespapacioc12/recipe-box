@@ -23,6 +23,17 @@
                     <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
 
                     <div class="mb-3">
+                        <label asp-for="Input.DisplayName" class="form-label small fw-semibold text-secondary">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input asp-for="Input.DisplayName" class="form-control border-start-0 ps-0" autocomplete="nickname" placeholder="ex. ion_bucatar" />
+                        </div>
+                        <span asp-validation-for="Input.DisplayName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
                         <label asp-for="Input.Email" class="form-label small fw-semibold text-secondary">Email</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0 text-muted">

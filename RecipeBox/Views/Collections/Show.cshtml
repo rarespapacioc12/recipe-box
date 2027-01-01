@@ -4,10 +4,11 @@
     bool canEdit = ViewBag.CanEdit == true;
     int recipeCount = Model.CollectionRecipes.Count;
 
-    string authorName = $"{Model.User?.FirstName} {Model.User?.LastName}".Trim();
-    if (string.IsNullOrEmpty(authorName))
+    var authorName = Model.User?.DisplayName;
+    if (string.IsNullOrWhiteSpace(authorName))
     {
-        authorName = Model.User?.UserName ?? "Utilizator";
+        var fullName = $"{Model.User?.FirstName} {Model.User?.LastName}".Trim();
+        authorName = !string.IsNullOrWhiteSpace(fullName) ? fullName : "Utilizator";
     }
 }
 

@@ -6,7 +6,19 @@
 <ul class="navbar-nav align-items-center gap-2 flex-nowrap">
 @if (SignInManager.IsSignedIn(User))
 {
-    @if (User.IsInRole("Admin"))
+        var currentUser = await UserManager.GetUserAsync(User);
+        var fullName = $"{currentUser?.FirstName} {currentUser?.LastName}".Trim();
+        var displayName = currentUser?.DisplayName;
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            displayName = !string.IsNullOrWhiteSpace(fullName) ? fullName : "Utilizator";
+        }
+        var isProfileActive = string.Equals(
+            ViewContext.RouteData.Values["controller"]?.ToString(),
+            "Profile",
+            StringComparison.OrdinalIgnoreCase);
+
+        @if (User.IsInRole("Admin"))
     {
         <li class="nav-item">
             <span class="badge bg-danger">Admin</span>
@@ -14,9 +26,11 @@
     }
 
     <li class="nav-item">
-        <span class="nav-link text-dark small mb-0 text-nowrap">
-            Salut, <strong>@User.Identity?.Name</strong>!
-        </span>
+        <a class="nav-link small mb-0 text-nowrap @(isProfileActive ? "active" : "")"
+            asp-area="" asp-controller="Profile" asp-action="Index"
+            title="Profilul meu">
+            <i class="bi bi-person-circle me-1"></i>Salut, <strong>@displayName</strong>!
+        </a>
     </li>
 
     <li class="nav-item">

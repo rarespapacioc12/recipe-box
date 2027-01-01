@@ -60,12 +60,26 @@
     @foreach (var comment in comments)
     {
         var isAuthor = currentUserId != null && comment.UserId == currentUserId;
-        var name = $"{comment.User?.FirstName} {comment.User?.LastName}".Trim();
-        if (name == "") { name = "Utilizator"; }
+        var name = comment.User?.DisplayName;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            var fullName = $"{comment.User?.FirstName} {comment.User?.LastName}".Trim();
+            name = !string.IsNullOrWhiteSpace(fullName) ? fullName : "Utilizator";
+        }
+        var avatarPath = comment.User?.AvatarPath;
 
         <article class="rb-panel p-3 mb-3">
             <div class="d-flex gap-3">
-                <div class="comment-avatar" aria-hidden="true">@name.Substring(0, 1).ToUpper()</div>
+                @if (!string.IsNullOrWhiteSpace(avatarPath))
+                {
+                    <img src="@avatarPath"
+                        alt="Poza de profil pentru @name"
+                        class="comment-avatar object-fit-cover" />
+                }
+                else
+                {
+                    <div class="comment-avatar" aria-hidden="true">@name.Substring(0, 1).ToUpper()</div>
+                }
                 <div class="flex-grow-1 min-w-0">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
                         <div class="d-flex align-items-center gap-2">

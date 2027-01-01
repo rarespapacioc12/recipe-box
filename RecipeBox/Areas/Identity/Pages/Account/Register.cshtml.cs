@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RecipeBox.Data;
 using RecipeBox.Models;
@@ -71,6 +72,12 @@ public class RegisterModel : PageModel
     /// </summary>
     public class InputModel
     {
+        [Required(ErrorMessage = "Username-ul este obligatoriu")]
+        [Display(Name = "Username")]
+        [MinLength(3, ErrorMessage = "Username-ul trebuie să aibă cel puțin 3 caractere.")]
+        [MaxLength(30, ErrorMessage = "Username-ul nu poate depăși 30 de caractere.")]
+        public string DisplayName { get; set; } = default;
+
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
@@ -113,7 +120,23 @@ public class RegisterModel : PageModel
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         if (ModelState.IsValid)
         {
+            var trimDisplayName = Input.DisplayName.Trim();
+            if(trimDisplayName.Length < 3)
+            {
+                ModelState.AddModelError("Input.DisplayName", "Username-ul trebuie s[ aib[ cel pu'in 3 caractere.");
+                return Page();
+            }
+
+            var isTaken = await _userManager.Users.AnyAsync(u =>
+                u.DisplayName != null && u.DisplayName.ToLower() == trimDisplayName.ToLower());
+            if (isTaken)
+            {
+                ModelState.AddModelError("Input.DisplayName", "Acest username este deja folosit de un alt utilizator.");
+                return Page();
+            }
+
             var user = CreateUser();
+            user.DisplayName = trimDisplayName;
 
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
@@ -145,8 +168,19 @@ public class RegisterModel : PageModel
                     return LocalRedirect(returnUrl);
                 }
             }
+            bool emailErrorAdded = false;
             foreach (var error in result.Errors)
             {
+                if(error.Code == "DuplicateUserEmail" || error.Code == "DuplicateEmail")
+                {
+                    if (!emailErrorAdded)
+                    {
+                        ModelState.AddModelError("Input.Email", "Exista deja un cont cu aceasta adresa de email.");
+                        emailErrorAdded = true;
+                    }
+                    continue;
+                }
+
                 ModelState.AddModelError(string.Empty, error.Description);
             }
         }
