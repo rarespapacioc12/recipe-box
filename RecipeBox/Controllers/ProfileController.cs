@@ -9,7 +9,6 @@ using RecipeBox.ViewModels;
 
 namespace RecipeBox.Controllers
 {
-    [Authorize]
     public class ProfileController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -26,6 +25,7 @@ namespace RecipeBox.Controllers
             _env = env;
         }
 
+        [Authorize]
         public async Task<IActionResult> Index(string tab = "recipes")
         {
             var user = await _userManager.GetUserAsync(User);
@@ -66,14 +66,54 @@ namespace RecipeBox.Controllers
                 Bio = user.Bio,
                 AvatarPath = user.AvatarPath,
                 ActiveTab = tab,
-                Recipes = recipes,
-                Collections = collections
+                Recipes = await GetUserRecipesAsync(user.Id),
+                Collections = await GetUserCollectionsAsync(user.Id)
 
             };
 
             ViewBag.CurrentUserId = user.Id;
             return View(model);
         }
+
+        public async Task<IActionResult> Show(string id, string tab = "recipes")
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+            var currentUserId = _userManager.GetUserId(User);
+            if(currentUserId == id)
+            {
+                return RedirectToAction(nameof(Index), new { tab });
+            }
+
+            var user = await _userManager.FindByIdAsync(id);
+            if(user == null)
+            {
+                return NotFound();
+            }
+
+            if(tab != "recipes" && tab != "collections")
+            {
+                tab = "recipes";
+            }
+
+            var model = new ProfileViewModel
+            {
+                DisplayName = user.DisplayName,
+                Bio = user.Bio,
+                AvatarPath = user.AvatarPath,
+                ActiveTab = tab,
+                Recipes = await GetUserRecipesAsync(user.Id),
+                Collections = await GetUserCollectionsAsync(user.Id, onlyPublic: true)
+            };
+
+            ViewBag.CurrentUserId = currentUserId;
+            ViewBag.ProfileUserId = user.Id;
+            return View(model);
+        }
+
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -121,24 +161,8 @@ namespace RecipeBox.Controllers
             if(!ModelState.IsValid)
             {
                 model.AvatarPath = user.AvatarPath;
-                model.Recipes = await db.Recipes
-                    .Where(r => r.UserId == user.Id)
-                    .Include(r => r.Category)
-                    .Include(r => r.User)
-                    .Include(r => r.RecipeTags)
-                        .ThenInclude(rt => rt.Tag)
-                    .Include(r => r.MediaItems)
-                    .Include(r => r.Votes)
-                    .OrderByDescending(r => r.CreatedAt)
-                    .ThenByDescending(c => c.Id)
-                    .ToListAsync();
-
-                model.Collections = await db.Collections
-                    .Where(c => c.UserId == user.Id)
-                    .Include(c => c.CollectionRecipes)
-                    .OrderByDescending(c => c.CreatedAt)
-                    .ThenByDescending(c => c.Id)
-                    .ToListAsync();
+                model.Recipes = await GetUserRecipesAsync(user.Id);
+                model.Collections = await GetUserCollectionsAsync(user.Id);
 
                 model.ActiveTab = "edit";
 
@@ -183,23 +207,8 @@ namespace RecipeBox.Controllers
                 }
 
                 model.AvatarPath = oldAvatarPath;
-                model.Recipes = await db.Recipes
-                    .Where(r => r.UserId == user.Id)
-                    .Include(r => r.Category)
-                    .Include(r => r.User)
-                    .Include(r => r.RecipeTags)
-                        .ThenInclude(rt => rt.Tag)
-                    .Include(r => r.MediaItems)
-                    .Include(r => r.Votes)
-                    .OrderByDescending(r => r.CreatedAt)
-                    .ThenByDescending(r => r.Id)
-                    .ToListAsync();
-                model.Collections = await db.Collections
-                    .Where(c => c.UserId == user.Id)
-                    .Include(c => c.CollectionRecipes)
-                    .OrderByDescending(c => c.CreatedAt)
-                    .ThenByDescending(c => c.Id)
-                    .ToListAsync();
+                model.Recipes = await GetUserRecipesAsync(user.Id);
+                model.Collections = await GetUserCollectionsAsync(user.Id);
                 model.ActiveTab = "edit";
 
                 ViewBag.CurrentUserId = user.Id;
@@ -225,6 +234,38 @@ namespace RecipeBox.Controllers
             TempData["message"] = "Profilul a fost actualizat.";
             return RedirectToAction(nameof(Index), new { tab = "edit" });
         }
+
+        private Task<List<Recipe>> GetUserRecipesAsync(string userId)
+        {
+            return db.Recipes
+                .Where(r => r.UserId == userId)
+                .Include(r => r.Category)
+                .Include(r => r.User)
+                .Include(r => r.RecipeTags)
+                    .ThenInclude(rt => rt.Tag)
+                .Include(r => r.MediaItems)
+                .Include(r => r.Votes)
+                .OrderByDescending(r => r.CreatedAt)
+                .ThenByDescending(c => c.Id)
+                .ToListAsync();
+
+        }
+
+        private Task<List<Collection>> GetUserCollectionsAsync(string userId, bool onlyPublic = false)
+        {
+            var query = db.Collections.Where(c => c.UserId == userId);
+            if (onlyPublic)
+            {
+                query = query.Where(c => c.IsPublic);
+            }
+            return query
+                .Include(c => c.CollectionRecipes)
+                .OrderByDescending(c => c.CreatedAt)
+                .ThenByDescending(c => c.Id)
+                .ToListAsync();
+        }
     }
+
+    
 
 }

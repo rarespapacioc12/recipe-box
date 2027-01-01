@@ -54,9 +54,22 @@
                 }
 
                 <div class="d-flex flex-wrap gap-3 text-muted small">
-                    <span>
-                        <i class="bi bi-person me-1"></i>@authorName
-                    </span>
+                    @if(Model.User != null)
+                    {
+                        <a asp-area=""
+                            asp-controller="Profile"
+                            asp-action="Show"
+                            asp-route-id="@Model.User.Id"
+                            class="text-decoration-none text-reset">
+                            <i class="bi bi-person me-1"></i>@authorName
+                        </a>
+                    }
+                    else
+                    {
+                        <span>
+                            <i class="bi bi-person me-1"></i>@authorName
+                        </span>
+                    }
                     <span>
                         <i class="bi bi-calendar3 me-1"></i>@Model.CreatedAt.ToString("dd.MM.yyyy")
                     </span>

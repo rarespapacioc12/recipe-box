@@ -81,7 +81,22 @@ else
 
                         <div class="mt-auto pt-2">
                             <div class="text-muted small mb-1">
-                                <i class="bi bi-person me-1"></i>@authorName
+                                @if (collection.User != null)
+                                {
+                                    <a asp-area=""
+                                       asp-controller="Profile"
+                                       asp-action="Show"
+                                       asp-route-id="@collection.User.Id"
+                                       class="text-decoration-none text-reset">
+                                        <i class="bi bi-person me-1"></i>@authorName
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>
+                                        <i class="bi bi-person me-1"></i>@authorName
+                                    </span>
+                                }
                             </div>
                             <div class="d-flex justify-content-between text-muted small mb-3">
                                 <span>

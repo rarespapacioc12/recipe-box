@@ -52,7 +52,15 @@
                 </div>
                 @if (Model.User != null)
                 {
-                    <div class="text-truncate">@authorName</div>
+                    <div class="text-truncate">
+                        <a asp-area=""
+                            asp-controller="Profile"
+                            asp-action="Show"
+                            asp-route-id="@Model.User.Id"
+                            class="text-decoration-none text-reset">
+                            @authorName
+                        </a>
+                    </div>
                 }
             </div>
 
