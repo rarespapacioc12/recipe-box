@@ -39,25 +39,6 @@ namespace RecipeBox.Controllers
                 tab = "recipes";
             }
 
-            var recipes = await db.Recipes 
-                .Where(r => r.UserId == user.Id)
-                .Include(r => r.Category)
-                .Include(r => r.User)
-                .Include(r => r.RecipeTags)
-                    .ThenInclude(rt => rt.Tag)
-                .Include(r => r.MediaItems)
-                .Include(r => r.Votes)
-                .OrderByDescending(r => r.CreatedAt)
-                .ThenByDescending(c => c.Id)
-                .ToListAsync();
-
-            var collections = await db.Collections
-                .Where(c => c.UserId == user.Id)
-                .Include(c => c.CollectionRecipes)
-                .OrderByDescending(c => c.CreatedAt)
-                .ThenByDescending(c => c.Id)
-                .ToListAsync();
-
             var model = new ProfileViewModel
             {
                 FirstName = user.FirstName,
@@ -116,6 +97,7 @@ namespace RecipeBox.Controllers
 
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ProfileViewModel model)
         {

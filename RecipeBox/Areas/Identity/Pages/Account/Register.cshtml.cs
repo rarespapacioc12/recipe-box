@@ -123,7 +123,7 @@ public class RegisterModel : PageModel
             var trimDisplayName = Input.DisplayName.Trim();
             if(trimDisplayName.Length < 3)
             {
-                ModelState.AddModelError("Input.DisplayName", "Username-ul trebuie s[ aib[ cel pu'in 3 caractere.");
+                ModelState.AddModelError("Input.DisplayName", "Username-ul trebuie să aibă cel puțin 3 caractere.");
                 return Page();
             }
 
@@ -171,7 +171,7 @@ public class RegisterModel : PageModel
             bool emailErrorAdded = false;
             foreach (var error in result.Errors)
             {
-                if(error.Code == "DuplicateUserEmail" || error.Code == "DuplicateEmail")
+                if(error.Code == "DuplicateUserName" || error.Code == "DuplicateEmail")
                 {
                     if (!emailErrorAdded)
                     {
