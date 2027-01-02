@@ -7,6 +7,12 @@
     int votesCount = Model.Votes?.Count ?? 0;
     var userCollections = ViewBag.UserCollections as List<RecipeBox.Models.Collection> ?? new List<RecipeBox.Models.Collection>();
     var imageUrl = Model.MediaItems?.FirstOrDefault(m => m.Type == RecipeBox.Models.MediaType.Image)?.PathOrUrl;
+    var authorName = Model.User?.DisplayName;
+    if (string.IsNullOrWhiteSpace(authorName))
+    {
+        var fullName = $"{Model.User?.FirstName} {Model.User?.LastName}".Trim();
+        authorName = !string.IsNullOrWhiteSpace(fullName) ? fullName : "Utilizator";
+    }
 }
 
 <div class="pt-2 mb-3">
@@ -27,7 +33,13 @@
             <span><i class="bi bi-people me-1"></i>@Model.Servings porții</span>
             @if (Model.User != null)
             {
-                <span><i class="bi bi-person me-1"></i>@Model.User.FirstName @Model.User.LastName</span>
+                <a asp-area=""
+                    asp-controller="Profile"
+                    asp-action="Show"
+                    asp-route-id="@Model.User.Id"
+                    class="text-decoration-none text-reset">
+                    <i class="bi bi-person me-1"></i>@authorName
+                </a>
             }
         </div>
     </div>
