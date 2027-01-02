@@ -60,16 +60,66 @@
     @foreach (var comment in comments)
     {
         var isAuthor = currentUserId != null && comment.UserId == currentUserId;
-        var name = $"{comment.User?.FirstName} {comment.User?.LastName}".Trim();
-        if (name == "") { name = "Utilizator"; }
+        var name = comment.User?.DisplayName;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            var fullName = $"{comment.User?.FirstName} {comment.User?.LastName}".Trim();
+            name = !string.IsNullOrWhiteSpace(fullName) ? fullName : "Utilizator";
+        }
+        var avatarPath = comment.User?.AvatarPath;
 
         <article class="rb-panel p-3 mb-3">
             <div class="d-flex gap-3">
-                <div class="comment-avatar" aria-hidden="true">@name.Substring(0, 1).ToUpper()</div>
+                @if (comment.User != null)
+                {
+                    <a asp-area=""
+                        asp-controller="Profile"
+                        asp-action="Show"
+                        asp-route-id="@comment.User.Id"
+                       class="comment-avatar rounded-circle overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center text-decoration-none"
+                       style="width: 2.5rem; height: 2.5rem;"
+                        aria-label="Profil @name"
+                        title="Profil @name">
+                        @if (!string.IsNullOrWhiteSpace(avatarPath))
+                            {
+                                <img src="@avatarPath"
+                                     alt="Poza de profil pentru @name"
+                                 class="w-100 h-100 object-fit-cover rounded-circle d-block" />
+                            }
+                            else
+                            {
+                                @name.Substring(0, 1).ToUpper()
+                            }
+
+                    </a>
+                }
+                else
+                {
+                    <div class="comment-avatar rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center"
+                         style="width: 2.5rem; height: 2.5rem;"
+                         aria-hidden="true">
+                        @name.Substring(0, 1).ToUpper()
+                    </div>
+                }
                 <div class="flex-grow-1 min-w-0">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
                         <div class="d-flex align-items-center gap-2">
-                            <strong>@name</strong>
+                            @if(comment.User != null)
+                            {
+                                <strong>
+                                    <a asp-area=""
+                                        asp-controller="Profile"
+                                        asp-action="Show"
+                                        asp-route-id="@comment.User.Id"
+                                        class="text-decoration-none text-reset">
+                                        @name
+                                    </a>
+                                </strong>
+                            }
+                            else
+                            {
+                                <strong>@name</strong>
+                            }
                             @if (isAuthor)
                             {
                                 <span class="rb-tag py-0">Tu</span>

@@ -10,6 +10,12 @@
     string? currentUserId = ViewBag.CurrentUserId;
     bool isLiked = currentUserId != null && (Model.Votes?.Any(v => v.UserId == currentUserId) ?? false);
     int votesCount = Model.Votes?.Count ?? 0;
+    var authorName = Model.User?.DisplayName;
+    if (string.IsNullOrWhiteSpace(authorName))
+    {
+        var fullName = $"{Model.User?.FirstName} {Model.User?.LastName}".Trim();
+        authorName = !string.IsNullOrWhiteSpace(fullName) ? fullName : "Utilizator";
+    }
 }
 
 <article class="card rb-card h-100">
@@ -46,7 +52,15 @@
                 </div>
                 @if (Model.User != null)
                 {
-                    <div class="text-truncate">@Model.User.FirstName @Model.User.LastName</div>
+                    <div class="text-truncate">
+                        <a asp-area=""
+                            asp-controller="Profile"
+                            asp-action="Show"
+                            asp-route-id="@Model.User.Id"
+                            class="text-decoration-none text-reset">
+                            @authorName
+                        </a>
+                    </div>
                 }
             </div>
 
