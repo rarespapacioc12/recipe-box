@@ -76,9 +76,9 @@
     </div>
 </div>
 
-<div class="row g-4 align-items-start">
-    <div class="col-lg-4">
-        <div class="rb-panel p-4">
+<div class="row g-4">
+    <div class="col-lg-4 order-2 order-lg-1">
+        <div class="rb-panel p-4 sticky-lg-top" style="top: 5.5rem; z-index: 10;">
             <h2 class="rb-panel-title mb-3">Ingrediente</h2>
             @if (Model.Ingredients != null && Model.Ingredients.Any())
             {
@@ -96,7 +96,7 @@
         </div>
     </div>
 
-    <div class="col-lg-8 d-flex flex-column gap-4">
+    <div class="col-lg-8 order-1 order-lg-2 d-flex flex-column gap-4">
         @if (!string.IsNullOrWhiteSpace(imageUrl))
         {
             <div class="rb-panel overflow-hidden">
@@ -119,6 +119,124 @@
             }
         </div>
     </div>
+</div>
+
+<div class="mt-4">
+    @if (User.IsInRole("User") || User.IsInRole("Admin"))
+    {
+        <div id="aiAnalysisCard" class="rb-panel p-4"
+             data-analyze-url="@Url.Action("Analyze", "Recipes", new { id = Model.Id })">
+            @Html.AntiForgeryToken()
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <h2 class="rb-panel-title mb-1">
+                        <i class="bi bi-stars me-1"></i>Analiză AI
+                    </h2>
+                    <p class="small text-muted mb-0">
+                        Calorii estimative, dificultate, alergeni, înlocuitori și sfaturi de gătit.
+                    </p>
+                </div>
+
+                <button type="button"
+                        id="analyzeRecipeBtn"
+                        class="btn btn-recipe btn-sm d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-stars"></i>
+                    <span id="analyzeBtnLabel">Analizează cu AI</span>
+                </button>
+            </div>
+
+            <div id="aiAnalysisLoading" class="d-none mt-3 pt-3 border-top">
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                    <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+                    <span>Se analizează rețeta... poate dura câteva secunde.</span>
+                </div>
+            </div>
+
+            <div id="aiAnalysisError" class="alert alert-danger py-2 px-3 small mt-3 mb-0 d-none" role="alert"></div>
+
+            <div id="aiAnalysisResult" class="d-none mt-3 pt-3 border-top">
+                <div class="row g-4">
+                    <div class="col-lg-6 d-flex flex-column gap-3">
+                        <div class="row g-2">
+                            <div class="col">
+                                <div class="p-2 px-3 rounded-2 border bg-light h-100">
+                                    <div class="small text-muted mb-1">
+                                        <i class="bi bi-fire me-1"></i>Calorii / porție
+                                    </div>
+                                    <div id="aiCalories" class="fw-semibold"></div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="p-2 px-3 rounded-2 border bg-light h-100">
+                                    <div class="small text-muted mb-1">
+                                        <i class="bi bi-speedometer2 me-1"></i>Dificultate
+                                    </div>
+                                    <span id="aiDifficulty" class="badge"></span>
+                                </div>
+                            </div>
+                            <div id="aiTimeBox" class="col-12 col-sm d-none">
+                                <div class="p-2 px-3 rounded-2 border bg-light h-100">
+                                    <div class="small text-muted mb-1">
+                                        <i class="bi bi-clock me-1"></i>Timp total estimat
+                                    </div>
+                                    <div id="aiEstimatedTime" class="fw-semibold small"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="aiDietarySection" class="d-none">
+                            <div class="small text-muted fw-semibold mb-1">Etichete dietetice</div>
+                            <div id="aiDietaryTags" class="d-flex flex-wrap gap-1"></div>
+                        </div>
+
+                        <div>
+                            <div class="small text-muted fw-semibold mb-1">
+                                <i class="bi bi-exclamation-triangle me-1"></i>Alergeni posibili
+                            </div>
+                            <div id="aiAllergens" class="d-flex flex-wrap gap-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 d-flex flex-column gap-3">
+                        <div id="aiSubstitutionsSection" class="d-none">
+                            <div class="small text-muted fw-semibold mb-1">
+                                <i class="bi bi-arrow-left-right me-1"></i>Înlocuitori sugerați
+                            </div>
+                            <ul id="aiSubstitutions" class="list-unstyled small mb-0 d-flex flex-column gap-1"></ul>
+                        </div>
+
+                        <div id="aiTipsSection" class="d-none">
+                            <div class="small text-muted fw-semibold mb-1">
+                                <i class="bi bi-lightbulb me-1"></i>Sfaturi de gătit
+                            </div>
+                            <ul id="aiTips" class="small mb-0 ps-3 d-flex flex-column gap-1"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="small text-muted fst-italic mb-0 mt-3 pt-2 border-top">
+                    Valorile calorice, alergenii și timpii sunt estimări generate automat cu AI.
+                </p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="rb-panel p-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <h2 class="rb-panel-title mb-1">
+                    <i class="bi bi-stars me-1"></i>Analiză AI
+                </h2>
+                <p class="small text-muted mb-0">
+                    Autentifică-te pentru a estima caloriile, alergenii, înlocuitorii și sfaturile de gătit.
+                </p>
+            </div>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-recipe-outline btn-sm">
+                Autentifică-te
+            </a>
+        </div>
+    }
 </div>
 
 @if (User.IsInRole("User") || User.IsInRole("Admin"))
@@ -181,3 +299,11 @@
 }
 
 <partial name="_CommentsPartial" model="Model" />
+
+@if (User.IsInRole("User") || User.IsInRole("Admin"))
+{
+    <script src="~/js/recipe-ai.js" asp-append-version="true"></script>
+}
+
+
+

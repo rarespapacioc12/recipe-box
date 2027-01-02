@@ -22,6 +22,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 builder.Services.AddScoped<IRecipeSearchService, RecipeSearchService>();
+builder.Services.AddHttpClient<IRecipeAiService, RecipeAiService>();
 
 var app = builder.Build();
 

@@ -15,17 +15,20 @@ public class RecipesController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _env;
     private readonly IRecipeSearchService _searchService;
+    private readonly IRecipeAiService _aiService;
     public RecipesController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
         IWebHostEnvironment env,
-        IRecipeSearchService searchService
+        IRecipeSearchService searchService,
+        IRecipeAiService aiService
     )
     {
         db = context;
         _userManager = userManager;
         _env = env;
         _searchService = searchService;
+        _aiService = aiService;
     }
 
     public async Task<IActionResult> Index(int page = 1, string sort = "recent", string? search = null)
@@ -495,6 +498,39 @@ public class RecipesController : Controller
 
         return Json(new { liked = liked, votesCount = votesCount });
 
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "User,Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Analyze(int id, CancellationToken cancellationToken)
+    {
+        Recipe? recipe = await db.Recipes
+            .AsNoTracking()
+            .Include(r => r.Ingredients)
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+        if (recipe is null)
+        {
+            return NotFound(new RecipeAnalysisResult
+            {
+                Success = false,
+                ErrorMessage = "Rețeta nu a fost găsită"
+            });
+        }
+
+        var ingredientsText = string.Join("\n", recipe.Ingredients
+            .Select(i => i.Text?.Trim())
+            .Where(t => !string.IsNullOrEmpty(t)));
+
+        var result = await _aiService.AnalyzeRecipeAsync(
+            recipe.Title,
+            ingredientsText,
+            recipe.Description,
+            recipe.Servings,
+            cancellationToken);
+        return Json(result);
+        
     }
 
     [NonAction]
